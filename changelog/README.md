@@ -1,0 +1,59 @@
+# Changelog
+
+Read the latest GitHub Changelog posts, or run them as a self-scrolling news sign, with Copilot model news and retirements up front.
+
+## Requirements
+
+- Wi-Fi details in `secrets.py` (set them in the Settings app or over USB).
+- Internet access to `blog.github.com` (the changelog feed) and an NTP server
+  (the clock, for "today" and "yesterday").
+- The October 2026 badge firmware or later.
+
+## Using it
+
+There are three screens: the **story list**, a **story** and the **settings**.
+Only Up, Down, Left, Right and Select are used; the Back and Menu touch pads
+are not.
+
+A story shows its headline, the whole post and a QR code that opens it on your
+phone. Read it by hand, or hold Up or Down to run it as **signage**: the text
+scrolls by itself until its last line reaches the top, then the next story
+follows. A story stays at least the story time (Settings, 12 s at first). The
+bar above the footer shows the time left; the footer says AUTO.
+
+| Button | Story list | Story | Settings |
+| --- | --- | --- | --- |
+| Up / Down (tap) | Move (hold to keep moving) | Scroll the text; while AUTO, stop where it is | Move |
+| Up / Down (hold 0.8 s) | - | Start AUTO (signage) | - |
+| Left | - | Back to the story list | Close |
+| Right | Open the story | - | Change the value, run, toggle |
+| Select (tap) | Open the story | - | Same as Right |
+| Select (hold 1 s) | Settings | Settings | - |
+| Home | Return to the badge menu | | |
+
+The app starts on a story in AUTO mode, or on the story list (Settings > Start
+screen).
+
+Settings: **Refresh now** fetches the feed, **Screenshot** saves the screen
+behind the settings to `/changelog_screen.raw`, **Stories** shows the Watched
+labels or All, **Start screen** chooses signage or the story list,
+**Story time** is the shortest time per story in AUTO (8, 12, 20 or 30 s),
+**Time zone** sets "today" and "yesterday", and the labels below choose what
+Watched shows.
+
+- **Top stories.** Copilot model news (launches, changes and deprecations) and
+  retirements from today and yesterday are lifted to the top, marked with a
+  coloured bar.
+- **Labels.** Every story shows its type (NEW, IMPROVED, RETIRED) and, for
+  Copilot model news, MODEL. **Watched** shows stories with the labels ticked
+  in Settings (Copilot and Actions at first); **All** shows everything.
+- **Yesterday.** The footer counts yesterday's new, improved and retired posts
+  in your time zone (Settings, UTC+9 at first).
+- **Tables** in a post, such as the models in a deprecation notice, become
+  one card per row.
+- **Offline.** The last stories are kept in `/state/changelog_cache.json`.
+
+The app fetches the feed at launch and every 30 minutes while it stays open
+(about 40 KB a page, read between frames). Older pages are fetched only when
+needed to cover yesterday. Text is shown in English; characters the badge fonts
+cannot draw are replaced.

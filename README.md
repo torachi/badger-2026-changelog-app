@@ -1,1 +1,127 @@
-# badger-2026-changelog-app
+# GitHub Changelog for the GitHub Universe 2026 badge
+
+A news reader and sign for the [GitHub Changelog](https://github.blog/changelog/)
+on the [GitHub Universe 2026 badge](https://github.com/badger/home) (a custom
+Pimoroni Tufty 2350). It shows one story at a time in type you can read from
+about 40 cm, can scroll and move on by itself, lifts Copilot model news and
+retirements to the top, labels each story like a GitHub issue, and shows a QR
+code that opens the full post on your phone.
+
+[日本語版 README](README.ja.md)
+
+| Story in AUTO (signage) | A few seconds later |
+| --- | --- |
+| ![A model deprecation as the top story](docs/signage.png) | ![The same story with its text scrolled](docs/signage-scroll.png) |
+| **Story, read by hand** | **Story list** |
+| ![A story scrolled by hand](docs/story.png) | ![Story list with model news at the top](docs/list.png) |
+| **Settings** | |
+| ![Settings: refresh, stories, start screen, story time, time zone and labels](docs/settings.png) | |
+
+<sub>Screenshots from a badge on 20 December 2026 (UTC+9).</sub>
+
+## Features
+
+- **Three screens.** The story list, a story and the settings, driven with
+  Up, Down, Left, Right and Select only.
+- **Story and signage in one.** A story has a 25 px headline, the whole post
+  in 16 px type and a QR code in the corner. Up/Down scroll it; hold Up or
+  Down and it runs as signage (AUTO): the text scrolls until its last line
+  reaches the top, then the next story follows.
+- **Top stories.** Copilot model launches, changes and deprecations, then
+  retirements, from today and yesterday come first. Model news is detected
+  from the Copilot label plus model names in the title (Claude, GPT, Gemini
+  and others) or a "Model" table in the post.
+- **GitHub-style labels.** NEW (Release), IMPROVED (Improvement) and RETIRED
+  (Retired) pills from the feed's changelog type, MODEL for model news, and the
+  product label (Copilot, Actions, ...).
+- **Watched or All.** Tick the labels you follow in Settings.
+- **Yesterday's digest** in the footer: new, improved and retired counts and
+  model news for local yesterday.
+- **Readable posts.** Lists are kept, and each table row becomes a card, so a
+  deprecation notice shows "Kimi K3" with "Deprecation date: 2026-12-18" and
+  "Suggested alternative: Kimi K3.1 Pro" under it.
+- **QR code** for every post, made on the badge (`image.qr`).
+- **Works offline** from the last download in `/state`, and stays responsive
+  while downloading: the feed (about 40 KB a page, 6 s on the badge) is read
+  in 512-byte pieces between frames and parsed as it arrives.
+
+## Requirements
+
+- A GitHub Universe 2026 badge with the October 2026 firmware or later
+  (tested on the 2026-10-13 build, MicroPython 1.29.0-preview).
+- Wi-Fi details on the badge (Settings app, or `secrets.py` over USB).
+- Internet access to `blog.github.com` and an NTP server.
+- On your computer: `mpremote` (`python3 -m pip install mpremote`).
+
+## Install
+
+The badge's `/system` partition is read-only over the serial REPL, so install
+through its USB mass-storage mode.
+
+```bash
+git clone https://github.com/torachi/badger-2026-changelog-app.git
+cd badger-2026-changelog-app
+python3 -m mpremote devs                    # find the badge, e.g. /dev/cu.usbmodemXXXX
+PORT=/dev/cu.usbmodemXXXX               # use the path from "devs"
+python3 -m mpremote connect "$PORT" exec "import powman; powman.reset_into_msc()"
+```
+
+The command ends with `Device not configured`: that is the badge rebooting into
+mass-storage mode. When the `BADGER` volume appears (macOS: `/Volumes/BADGER`):
+
+```bash
+cp -R changelog /Volumes/BADGER/apps/
+diskutil eject /Volumes/BADGER              # then reset the badge
+```
+
+Open **changelog** from the badge menu. On Linux the volume is usually under
+`/media/$USER/BADGER`; on Windows it is a new drive letter.
+
+**Menu icon (optional).** The stock October 2026 menu draws only its built-in
+icons, so the app shows a generic one. badger/home ships a patched menu that
+draws each app's `icon.png`; to use it, copy
+[`badge/apps/menu/app.py`](https://github.com/badger/home/blob/main/badge/apps/menu/app.py)
+from badger/home to `/Volumes/BADGER/apps/menu/app.py` during the same
+mass-storage session. Back up the original first.
+
+## Using it
+
+See [`changelog/README.md`](changelog/README.md) for the buttons. In short:
+on the story list, Up/Down choose and Right or Select opens the story; on a
+story, Up/Down scroll, holding Up or Down starts the signage, and Left goes
+back to the list. Holding Select for a second opens the settings, where Left
+closes them.
+
+## How it works
+
+| File | Role |
+| --- | --- |
+| `changelog/__init__.py` | App state, input, refresh scheduling, settings and the view model |
+| `changelog/net.py` | One refresh as a per-frame state machine: Wi-Fi, NTP, feed pages in 512-byte chunks |
+| `changelog/feed.py` | Streaming RSS parser: items, labels, model detection, HTML to plain text |
+| `changelog/news.py` | Top stories, tabs, yesterday's digest and age labels |
+| `changelog/clock.py` | Calendar maths on Unix time; when the clock can be trusted |
+| `changelog/ui.py` | Drawing (320x240, GitHub dark theme) |
+| `tools/build_icon.py` | Draws `changelog/icon.png` |
+| `tools/screenshot_to_png.py` | Converts a screenshot from the badge to PNG |
+
+Things learned on the hardware:
+
+- `str.title()` does not exist in the badge's MicroPython, so the parser
+  avoids it; the desktop tests cannot catch this kind of gap.
+- The feed lives at `blog.github.com`; `github.blog` answers with a redirect,
+  so the app asks the final host directly.
+
+## Development
+
+```bash
+python3 -m unittest discover -s tests -v   # feed parsing, ordering, digest, calendar maths
+python3 tools/build_icon.py                # redraw the menu icon
+```
+
+The tests use a captured feed page in `tests/fixtures/`. They use only the
+standard library.
+
+## License
+
+[MIT](LICENSE). Feed content belongs to GitHub.
