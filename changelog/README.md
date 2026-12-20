@@ -106,6 +106,8 @@ or a fixed UTC offset).
 The app fetches the feed at launch and every 30 minutes while it stays open
 (10 stories and about 40 KB a page, read between frames). It reads older
 pages until the Fetch days are covered: 7 days was 4 pages (40 stories, about
-25 s) in December 2026. At most 12 pages and 120 stories are read; at least
-the newest 10 stories are kept. Text is shown in English; characters the badge fonts
-cannot draw are replaced.
+25 s) in December 2026. At most 12 pages and 120 stories are read. Each
+refresh replaces the stories on the badge, so stories older than the Fetch
+days are deleted; only when none is inside them, the newest page (10 stories)
+stays. Text is shown in English; characters the badge fonts cannot draw are
+replaced.

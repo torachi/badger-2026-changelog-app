@@ -43,6 +43,8 @@ code that opens the full post on your phone.
 - **The last 7 days** of stories by default (2, 3, 7 or 14 days in
   Settings). The feed has 10 stories a page, so the app reads older pages
   until the days are covered: 7 days was 4 pages, about 25 s on the badge.
+  Each refresh replaces the stories kept on the badge, so older ones are
+  deleted rather than piling up.
 - **Yesterday's digest** beside the tabs: new, retired, model and improved
   counts for local yesterday, as many as fit.
 - **A button row at the bottom of every screen** shows what Left, Right and

@@ -21,7 +21,7 @@ ui.init(font.load("/system/assets/fonts/MonaSans-Medium.af"))
 # ---- configuration -----------------------------------------------------------------
 
 MAX_ITEMS = 120                # kept in /state (7 days was 40 stories, 74 KB)
-MIN_ITEMS = 10                 # kept even when fewer are inside the chosen days
+MIN_ITEMS = 10                 # kept only when no story at all is inside the chosen days
 REFRESH_EVERY_S = 30 * 60      # automatic refresh while the app stays open
 RETRY_MS = (60_000, 120_000, 300_000)
 REPEAT_DELAY_MS = 380          # up/down auto-repeat when held
@@ -215,7 +215,9 @@ def finish_refresh():
     start = window_start()
     if start is not None:
         inside = [i for i in items if i["at"] >= start]
-        items = inside if len(inside) >= MIN_ITEMS else items[:MIN_ITEMS]
+        # stories older than the chosen days are dropped from the badge; only
+        # when none is left, the newest page stays so the screen is not empty
+        items = inside or items[:MIN_ITEMS]
     items = items[:MAX_ITEMS]
     # stories that were not there before: AUTO goes to the newest of them next
     known = set(i["u"] for i in cache["items"])
@@ -233,6 +235,15 @@ def finish_refresh():
 
 
 CACHE_PATH = "/state/changelog_cache.json"   # where State.load("changelog_cache") reads
+CACHE_TMP = CACHE_PATH + ".tmp"
+
+
+def remove_tmp():
+    """Delete a half-written cache left by an interrupted save."""
+    try:
+        os.remove(CACHE_TMP)
+    except OSError:
+        pass
 
 
 def start_saving():
@@ -245,7 +256,7 @@ def save_steps():
     """Write the cache a story per frame: State.save of 40 stories (74 KB) stops
     the badge for over a second. The file is written beside the old one and
     swapped in at the end, so an interrupted save keeps the previous cache."""
-    tmp = CACHE_PATH + ".tmp"
+    tmp = CACHE_TMP
     with open(tmp, "w") as f:
         f.write('{"at": %d, "items": [' % cache["at"])
         for index, item in enumerate(cache["items"]):
@@ -271,6 +282,7 @@ def step_saving():
         except OSError as e:
             print("[changelog] saving the stories failed:", e)
             saver = None
+            remove_tmp()
 
 
 def finish_saving():
@@ -782,5 +794,6 @@ def on_exit():
 
 # Cached stories show at once; a fresh copy is fetched at every launch (the
 # clock is unknown until NTP answers, so the cache's age cannot be judged).
+remove_tmp()
 rebuild()
 run(update)
