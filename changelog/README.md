@@ -39,6 +39,43 @@ AUTO pauses meanwhile; Select again goes back to the story and resumes it.
 | Select (hold 1 s) | Screenshot | Screenshot | Screenshot | Screenshot |
 | Home | Return to the badge menu | | | |
 
+How the screens connect:
+
+```mermaid
+stateDiagram-v2
+    state "Settings" as Settings
+    state "Settings: a page of choices" as Choices
+    state "Story list" as List
+    state "Story" as Story
+    state "Story in AUTO (signage)" as Auto
+    state "QR code" as QR
+
+    [*] --> Auto: launch (Start screen = Signage)
+    [*] --> List: launch (Start screen = List)
+
+    List --> Settings: Left
+    Settings --> List: Left
+    Settings --> Choices: Right / Select
+    Choices --> Settings: Left, or a choice made
+
+    List --> List: Select (Watched / All)
+    List --> Story: Right
+    Story --> List: Left
+    Auto --> List: Left
+
+    Story --> Auto: hold Up / Down
+    Auto --> Story: Up / Down
+    Auto --> Auto: next story (time)
+
+    Story --> QR: Select
+    Auto --> QR: Select (AUTO pauses)
+    QR --> Story: Select (opened from Story)
+    QR --> Auto: Select (opened from AUTO)
+    QR --> List: Left
+```
+
+Holding Select for a second saves a screenshot on any screen.
+
 The app starts on a story in AUTO mode, or on the story list (Settings > Start
 screen).
 

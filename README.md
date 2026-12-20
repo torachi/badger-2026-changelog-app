@@ -106,10 +106,46 @@ mass-storage session. Back up the original first.
 See [`changelog/README.md`](changelog/README.md) for the buttons. In short:
 the settings, the story list and a story sit side by side, and Left/Right
 move between them. On the story list, Up/Down choose, Right opens the story
-and Select switches between the Watched labels and All; on a story, Up/Down scroll, holding Up or Down starts the signage,
-and Left goes back. In the settings, Right or Select opens a page of choices
-and Left goes back. Holding Select for a second saves a screenshot from any
-screen.
+and Select switches between the Watched labels and All. On a story, Up/Down
+scroll, holding Up or Down starts the signage, Select shows the QR code (and
+Select again comes back), and Left goes back. In the settings, Right or
+Select opens a page of choices and Left goes back. Holding Select for a
+second saves a screenshot from any screen.
+
+How the screens connect:
+
+```mermaid
+stateDiagram-v2
+    state "Settings" as Settings
+    state "Settings: a page of choices" as Choices
+    state "Story list" as List
+    state "Story" as Story
+    state "Story in AUTO (signage)" as Auto
+    state "QR code" as QR
+
+    [*] --> Auto: launch (Start screen = Signage)
+    [*] --> List: launch (Start screen = List)
+
+    List --> Settings: Left
+    Settings --> List: Left
+    Settings --> Choices: Right / Select
+    Choices --> Settings: Left, or a choice made
+
+    List --> List: Select (Watched / All)
+    List --> Story: Right
+    Story --> List: Left
+    Auto --> List: Left
+
+    Story --> Auto: hold Up / Down
+    Auto --> Story: Up / Down
+    Auto --> Auto: next story (time)
+
+    Story --> QR: Select
+    Auto --> QR: Select (AUTO pauses)
+    QR --> Story: Select (opened from Story)
+    QR --> Auto: Select (opened from AUTO)
+    QR --> List: Left
+```
 
 ## How it works
 

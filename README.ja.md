@@ -74,6 +74,43 @@ diskutil eject /Volumes/BADGER              # そのあとバッジをリセッ�
 | Select（1秒長押し） | スクリーンショット | スクリーンショット | スクリーンショット | スクリーンショット |
 | Home | バッジのメニューに戻る | | | |
 
+画面の移り変わり：
+
+```mermaid
+stateDiagram-v2
+    state "設定" as Settings
+    state "設定のサブ画面" as Choices
+    state "記事一覧" as List
+    state "記事" as Story
+    state "記事（自動モード＝サイネージ）" as Auto
+    state "QR コード" as QR
+
+    [*] --> Auto: 起動（Start screen = サイネージ）
+    [*] --> List: 起動（Start screen = 記事一覧）
+
+    List --> Settings: 左
+    Settings --> List: 左
+    Settings --> Choices: 右 / Select
+    Choices --> Settings: 左、または選択
+
+    List --> List: Select（Watched / All）
+    List --> Story: 右
+    Story --> List: 左
+    Auto --> List: 左
+
+    Story --> Auto: 上 / 下を長押し
+    Auto --> Story: 上 / 下
+    Auto --> Auto: 次の記事（時間経過）
+
+    Story --> QR: Select
+    Auto --> QR: Select（自動モードは一時停止）
+    QR --> Story: Select（記事から来た場合）
+    QR --> Auto: Select（自動モードから来た場合）
+    QR --> List: 左
+```
+
+どの画面でも、Select を1秒長押しするとスクリーンショットを保存します。
+
 設定・記事一覧・記事は左右に並んでいて、左右ボタンで行き来します。スクリーンショットは `/changelog_screen.raw` に保存し、ファイルパスを5秒間表示します。
 
 起動時は、自動モードの記事画面か記事一覧のどちらかで始まります（設定の Start screen）。自動モード中は上の行に再生マーク（▶）が出て、最下部のガイドの上端の線で次の記事までの残り時間を示します。1記事は最短でも設定の表示時間（最初は12秒）表示し、本文が長いときは最終行が上端に届くまでスクロールしてから次へ進みます。
