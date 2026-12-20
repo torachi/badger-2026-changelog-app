@@ -1,4 +1,5 @@
 # One refresh = Wi-Fi -> clock sync -> feed page 1 [-> page 2 -> page 3].
+# When NTP fails, the feed's Date header sets the clock instead.
 #
 # Adapted from torachi/badger-2026-weather-app (weather/net.py). The job
 # advances one bounded step per frame so the screen keeps drawing and the
@@ -55,6 +56,23 @@ def _sync_clock():
     return _ntp_done
 
 
+def anchor_clock(headers, ticks):
+    """When NTP has not set the clock, use the server's Date header instead.
+
+    NTP sometimes fails on the badge; without a clock the app cannot tell today
+    from yesterday. True when the header was used.
+    """
+    if clock.trusted() or not headers:
+        return False
+    date = headers.get("Date") or headers.get("date")
+    epoch = feed.parse_date(date) if date else 0
+    if not epoch:
+        return False
+    clock.anchor(epoch, ticks)
+    print("[changelog] clock from Date header:", date)
+    return True
+
+
 def page_url(page):
     return FEED_URL if page == 1 else "%s?paged=%d" % (FEED_URL, page)
 
@@ -91,6 +109,7 @@ class Refresh:
         self._parser = None
         self._response = None
         self._raw = None
+        self._ticks = ticks
 
     # -- status for the UI ------------------------------------------------------
     def done(self):
@@ -109,6 +128,7 @@ class Refresh:
 
     # -- the steps -------------------------------------------------------------
     def step(self, ticks):
+        self._ticks = ticks
         try:
             if self.state == WIFI:
                 self._step_wifi(ticks)
@@ -139,6 +159,7 @@ class Refresh:
         if response.status_code != 200:
             response.close()
             raise OSError("HTTP %d" % response.status_code)
+        anchor_clock(getattr(response, "headers", None), self._ticks)
         self._response = response
         self._parser = feed.Parser()
         self.received = 0

@@ -17,7 +17,7 @@ code that opens the full post on your phone.
 | **Settings** | |
 | ![Settings: refresh, stories, start screen, story time, time zone and labels](docs/settings.png) | |
 
-<sub>Screenshots from a badge on 20 December 2026 (UTC+9).</sub>
+<sub>Screenshots from a badge on 21 December 2026 (UTC+9).</sub>
 
 ## Features
 
@@ -111,6 +111,8 @@ Things learned on the hardware:
   avoids it; the desktop tests cannot catch this kind of gap.
 - The feed lives at `blog.github.com`; `github.blog` answers with a redirect,
   so the app asks the final host directly.
+- NTP sometimes fails on the badge. The app then sets its clock from the
+  feed's `Date` header, so "today" and "yesterday" still work.
 
 ## Development
 

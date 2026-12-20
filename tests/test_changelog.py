@@ -230,6 +230,19 @@ class NetTests(unittest.TestCase):
         self.assertEqual(net.page_url(1), "https://blog.github.com/changelog/feed/")
         self.assertEqual(net.page_url(2), "https://blog.github.com/changelog/feed/?paged=2")
 
+    def test_date_header_sets_an_unknown_clock(self):
+        clock._synced = False
+        clock._anchor_epoch = None
+        try:
+            self.assertFalse(net.anchor_clock(None, 0))
+            self.assertFalse(net.anchor_clock({"Date": "garbage"}, 0))
+            self.assertTrue(net.anchor_clock({"Date": "Sun, 20 Dec 2026 15:12:16 GMT"}, 5000))
+            self.assertEqual(clock.now(65000), clock.from_civil(2026, 12, 20, 15, 13, 16))
+            # once the clock is known, later headers are ignored
+            self.assertFalse(net.anchor_clock({"Date": "Mon, 21 Dec 2026 15:12:16 GMT"}, 0))
+        finally:
+            clock._anchor_epoch = None
+
     def test_short_error(self):
         self.assertEqual(net.short_error(OSError("HTTP 503")), "Server error 503")
         self.assertEqual(net.short_error(ValueError("response larger than 5 bytes")), "Too large")
