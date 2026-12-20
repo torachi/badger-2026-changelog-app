@@ -12,28 +12,32 @@ Read the latest GitHub Changelog posts, or run them as a self-scrolling news sig
 
 ## Using it
 
-There are three screens: the **story list**, a **story** and the **settings**.
+There are three screens: the **story list**, a **story** and the **settings**,
+plus a story's **QR code**.
 The bottom row of every screen shows what Left, Right and Select do, each
 above its button; the header shows the refresh status, or else the date and
 time.
 Only Up, Down, Left, Right and Select are used; the Back and Menu touch pads
 are not.
 
-A story shows its headline, the whole post and a QR code that opens it on your
-phone. Read it by hand, or hold Up or Down to run it as **signage**: the text
-scrolls by itself until its last line reaches the top, then the next story
-follows. A story stays at least the story time (Settings, 12 s at first). The
-line on top of the button row shows the time left, and the top row says AUTO.
+A story shows its headline and the whole post across the full width. Read it
+by hand, or hold Up or Down to run it as **signage** (AUTO, shown by a play
+icon): the text scrolls by itself until its last line reaches the top, then
+the next story follows. A story stays at least the story time (Settings, 12 s
+at first); the line on top of the button row shows the time left.
 
-| Button | Story list | Story | Settings |
-| --- | --- | --- | --- |
-| Up / Down (tap) | Move (hold to keep moving) | Scroll the text; while AUTO, stop where it is | Move |
-| Up / Down (hold 0.8 s) | - | Start AUTO (signage) | - |
-| Left | Settings | Back to the story list | Back (closes the settings) |
-| Right | Open the story | - | Open, choose or toggle |
-| Select (tap) | Switch Watched / All | - | Same as Right |
-| Select (hold 1 s) | Screenshot | Screenshot | Screenshot |
-| Home | Return to the badge menu | | |
+Select on a story opens its **QR code** to read the full post on your phone.
+AUTO pauses meanwhile; Select again goes back to the story and resumes it.
+
+| Button | Story list | Story | QR code | Settings |
+| --- | --- | --- | --- | --- |
+| Up / Down (tap) | Move (hold to keep moving) | Scroll the text; while AUTO, stop where it is | - | Move |
+| Up / Down (hold 0.8 s) | - | Start AUTO (signage) | - | - |
+| Left | Settings | Back to the story list | Back to the story list | Back (closes the settings) |
+| Right | Open the story | - | - | Open, choose or toggle |
+| Select (tap) | Switch Watched / All | QR code (pauses AUTO) | Back to the story (resumes AUTO) | Same as Right |
+| Select (hold 1 s) | Screenshot | Screenshot | Screenshot | Screenshot |
+| Home | Return to the badge menu | | | |
 
 The app starts on a story in AUTO mode, or on the story list (Settings > Start
 screen).

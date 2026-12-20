@@ -14,21 +14,23 @@ code that opens the full post on your phone.
 | ![A model deprecation as the top story](docs/signage.png) | ![The same story with its text scrolled](docs/signage-scroll.png) |
 | **Story, read by hand** | **Story list** |
 | ![A story scrolled by hand](docs/story.png) | ![Story list with model news at the top](docs/list.png) |
-| **Settings** | |
-| ![Settings: refresh, stories, start screen, story time, time zone and labels](docs/settings.png) | |
+| **QR code** | **Settings** |
+| ![The story's QR code](docs/qr.png) | ![Settings: refresh, stories, labels, fetch, start screen, story time and time zone](docs/settings.png) |
 
 <sub>Screenshots from a badge on 21 December 2026 (UTC+9).</sub>
 
 ## Features
 
-- **Three screens.** The settings, the story list and a story, side by side
+- **Three screens.** The settings, the story list and a story (with its QR
+  code one Select away), side by side
   and driven with Up, Down, Left, Right and Select only.
 - **Automatic time zone** from the badge's public IP address (ipwho.is, with
   ipapi.co as a fallback), so "today" and "yesterday" are local.
-- **Story and signage in one.** A story has a 25 px headline, the whole post
-  in 16 px type and a QR code in the corner. Up/Down scroll it; hold Up or
-  Down and it runs as signage (AUTO): the text scrolls until its last line
-  reaches the top, then the next story follows.
+- **Story and signage in one.** A story has a 25 px headline and the whole
+  post in 16 px type across the full width. Up/Down scroll it; hold Up or
+  Down and it runs as signage (AUTO, a play icon): the text scrolls until its
+  last line reaches the top, then the next story follows. Select shows the
+  story's QR code, pausing AUTO until you go back.
 - **Top stories.** Copilot model launches, changes and deprecations, then
   retirements, from today and yesterday come first. Model news is detected
   from the Copilot label plus model names in the title (Claude, GPT, Gemini
@@ -52,7 +54,8 @@ code that opens the full post on your phone.
 - **Readable posts.** Lists are kept, and each table row becomes a card, so a
   deprecation notice shows "Kimi K3" with "Deprecation date: 2026-12-18" and
   "Suggested alternative: Kimi K3.1 Pro" under it.
-- **QR code** for every post, made on the badge (`image.qr`).
+- **QR code** for every post, made on the badge (`image.qr`) and shown
+  large on its own screen.
 - **Works offline** from the last download in `/state`, and stays responsive
   while downloading: the feed (about 40 KB a page, 6 s on the badge) is read
   in 512-byte pieces between frames and parsed as it arrives.

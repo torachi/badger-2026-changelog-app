@@ -47,11 +47,12 @@ SIGN_TITLE = 25     # signage headline
 SIGN_TITLE_LH = 29
 SIGN_BODY = 16      # signage summary
 SIGN_BODY_LH = 20
-SIGN_QR = 92        # signage QR code, at most
+QR_MAX = 196        # QR code screen: the code's size, at most
 TITLE_PX_S = 45     # story headline: sideways scroll speed
 TITLE_HOLD_MS = 1500  # ...and how long it rests at the start
 TITLE_GAP = 60      # ...and the gap before it repeats
 PAD = 10
+TEXT_W = W - 2 * PAD - 8   # story text width
 
 # Table-card markers in the article text (feed.ROW and feed.FIELD), plus the
 # marker wrap() gives a card line's continuation lines.
@@ -365,11 +366,11 @@ def sign_layout(item):
     """(headline lines, text lines, text top y, visible text height).
 
     The headline is one line (it scrolls sideways when it is longer); the text
-    beside the QR code fills the rest and scrolls up when it is longer.
+    takes the full width below it and scrolls up when it is longer.
     """
     title = [item["t"]]
     top = 34 + SIGN_TITLE_LH + 8
-    text = wrap(sign_text(item), SIGN_BODY, W - 3 * PAD - SIGN_QR - 4)
+    text = wrap(sign_text(item), SIGN_BODY, TEXT_W)
     return title, text, top, LIST_BOTTOM - 4 - top
 
 
@@ -388,16 +389,17 @@ def sign(view):
     bar = MODEL[2] if item.get("m") else tone
     title, text, top, visible = sign_layout(item)
 
-    # pills and label; mode, position and age on the right ("AUTO 1/36  Yesterday")
+    # pills and label; a play icon in AUTO, position and age on the right
     x = pills(item, PAD + 4, 7, 14)
     age = view["age"]
     where = "%d/%d" % (view["index"] + 1, view["total"])
-    if view["auto"]:
-        where = "AUTO " + where
     right = W - PAD - sans_width(age, 15)
     sans(age, W - PAD, 8, 15, MUTED, "right")
     right -= sans_width(where, 15) + 8
-    sans(where, right, 8, 15, ACCENT if view["auto"] else MODEL[2] if view.get("top") else DIM)
+    sans(where, right, 8, 15, MODEL[2] if view.get("top") else DIM)
+    if view["auto"]:
+        right -= 16
+        _icon_play(right, 10, ACCENT)
     label = item["c"][0] if item["c"] else ""
     sans(fit(label, 15, right - 10 - x), x + 2, 8, 15, MUTED)
 
@@ -407,31 +409,56 @@ def sign(view):
 
     # text, scrolled; clipped to its area
     previous = screen.clip
-    screen.clip = rect(0, top, W - PAD - SIGN_QR - 6, visible)
+    screen.clip = rect(0, top, W - PAD, visible)
     offset = view["offset"]
     first = int(offset // SIGN_BODY_LH)
     y = top - (offset - first * SIGN_BODY_LH)
     for line in text[first:first + visible // SIGN_BODY_LH + 2]:
-        text_line(line, PAD + 4, y, SIGN_BODY, SIGN_BODY_LH, W - 3 * PAD - SIGN_QR - 8)
+        text_line(line, PAD + 4, y, SIGN_BODY, SIGN_BODY_LH, TEXT_W)
         y += SIGN_BODY_LH
     screen.clip = previous
 
-    # QR code, bottom right
-    code = view.get("qr")
-    if code is not None:
-        n = SIGN_QR // code.width
-        size = n * code.width if n else SIGN_QR
-        qx = W - PAD - size
-        qy = LIST_BOTTOM - 6 - size
-        box(qx - 4, qy - 4, size + 8, size + 8, WHITE, 5)
-        screen.blit(code, rect(0, 0, code.width, code.height), rect(qx, qy, size, size))
-
     # buttons; the line on top shows the time left (AUTO) or the scroll position
     if view["auto"]:
-        nav("List", progress=view["progress"], tone=bar)
+        nav("List", None, "QR code", progress=view["progress"], tone=bar)
     else:
-        nav("List", progress=view["offset"] / view["overflow"] if view["overflow"] else None,
-            tone=LINE)
+        nav("List", None, "QR code",
+            progress=view["offset"] / view["overflow"] if view["overflow"] else None, tone=LINE)
+
+
+def _icon_play(x, y, pen):
+    """AUTO: a play triangle."""
+    screen.pen = pen
+    screen.shape(shape.custom([vec2(x, y), vec2(x + 10, y + 6), vec2(x, y + 12)]))
+
+
+def qr(view):
+    """The story's QR code, large, with its headline beside it."""
+    item = view["item"]
+    rect_fill(0, 0, W, H, BG)
+    code = view["qr"]
+    size = 0
+    area = LIST_BOTTOM - 16
+    if code is not None:
+        n = min(QR_MAX, area) // code.width
+        size = n * code.width if n else min(QR_MAX, area)
+        qy = (LIST_BOTTOM - size) // 2
+        box(PAD - 4, qy - 4, size + 8, size + 8, WHITE, 6)
+        screen.blit(code, rect(0, 0, code.width, code.height), rect(PAD, qy, size, size))
+    x = PAD + size + 14
+    width = W - x - PAD
+    sans("Scan to read", x, 12, 15, TEXT)
+    sans("on your phone", x, 30, 13, MUTED)
+    pills(item, x, 54)
+    y = 80
+    for line in wrap(item["t"], 13, width)[:6]:
+        sans(line, x, y, 13, TEXT)
+        y += 17
+    host = item["u"].split("/")[2] if item["u"].count("/") >= 2 else item["u"]
+    small(fit(host, SMALL, width), x, LIST_BOTTOM - 20, DIM)
+    if view.get("auto"):
+        _icon_play(W - PAD - 10, 14, DIM)   # AUTO resumes on the way back
+    nav("List", None, "Back")
 
 
 def _marquee(text, x, y, width, ms):

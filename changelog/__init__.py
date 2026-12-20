@@ -81,7 +81,7 @@ cache["items"] = [i for i in cache["items"]
 
 # ---- app state ------------------------------------------------------------------------
 
-mode = "story" if settings["start"] == "sign" else "list"   # "story", "list" or "menu"
+mode = "story" if settings["start"] == "sign" else "list"   # "story", "qr", "list" or "menu"
 auto = settings["start"] == "sign"   # the story screen runs as signage
 order = []             # items on the current tab, top stories first
 top_count = 0
@@ -101,6 +101,7 @@ story_offset = 0       # px its text is scrolled
 story_overflow = 0     # px the text can scroll (until its last line reaches the top)
 story_url = None       # the story those belong to
 story_started = 0      # badge.ticks when it was shown (the headline runs from then)
+qr_resume = False      # the QR code screen was opened from AUTO, so going back resumes it
 
 job = None
 saver = None           # the cache being written, a story per frame
@@ -389,10 +390,17 @@ def step_story():
         restart_story()
 
 
-def handle_story():
-    global story_offset
+def handle_story(select):
+    global story_offset, mode, qr_resume
     if current() is None:
         open_list()
+        return
+    if select == "tap":
+        # the QR code screen pauses AUTO; coming back resumes it
+        qr_resume = auto
+        set_auto(False)
+        mode = "qr"
+        make_qr()
         return
     if badge.pressed(BUTTON_LEFT):
         set_auto(False)
@@ -408,6 +416,15 @@ def handle_story():
         elif event == "tap":
             # scroll on release, so a press that becomes a hold does not move the text
             story_offset = max(0, min(story_overflow, story_offset + step * SCROLL_STEP_PX))
+
+
+def handle_qr(select):
+    global mode
+    if select == "tap":
+        mode = "story"
+        set_auto(qr_resume)
+    elif badge.pressed(BUTTON_LEFT):
+        open_list()
 
 
 # ---- the story list -----------------------------------------------------------------------
@@ -445,7 +462,9 @@ def handle_input():
         open_menu()
         return
     if mode == "story":
-        handle_story()
+        handle_story(select)
+    elif mode == "qr":
+        handle_qr(select)
     elif mode == "list":
         handle_list(select)
     elif mode == "menu":
@@ -710,6 +729,12 @@ def update():
             ui.sign(story_view())
         else:
             ui.sign_empty({"status": status(), "empty": list_view().get("empty")})
+    elif mode == "qr":
+        if current() is None:
+            open_list()
+        else:
+            ui.qr({"item": current(), "qr": qr_image if qr_url == current()["u"] else None,
+                   "auto": qr_resume})
     elif mode == "list":
         ui.news_list(list_view())
     elif mode == "menu":
