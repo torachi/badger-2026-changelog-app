@@ -1,4 +1,4 @@
-# One refresh = Wi-Fi -> clock sync -> feed page 1 [-> page 2 -> page 3].
+# One refresh = Wi-Fi -> clock sync [-> time zone] -> feed page 1 [-> 2 -> 3].
 # When NTP fails, the feed's Date header sets the clock instead.
 #
 # Adapted from torachi/badger-2026-weather-app (weather/net.py). The job
@@ -9,9 +9,11 @@
 # yesterday.
 
 import gc
+import json
 
 import clock
 import feed
+import tz
 
 FEED_URL = "https://blog.github.com/changelog/feed/"   # github.blog redirects here
 CHUNK = 512          # about 80 ms of data at the badge's ~6.5 KB/s TLS rate
@@ -21,12 +23,14 @@ PAGE_BYTES = 40000   # typical page size, for the progress bar
 # certificates. Cap their size so a huge body cannot exhaust memory.
 MAX_PAGE_BYTES = 256 * 1024
 MAX_PAGES = 3
+MAX_TZ_BYTES = 4 * 1024   # a time zone answer is under 1 KB
 WIFI_TIMEOUT_MS = 30000
 
-IDLE, WIFI, SYNC, CONNECT, READ, DONE, FAILED = range(7)
+IDLE, WIFI, SYNC, TZ, CONNECT, READ, DONE, FAILED = range(8)
 LABELS = {
     WIFI: "Connecting Wi-Fi",
     SYNC: "Syncing clock",
+    TZ: "Finding time zone",
     CONNECT: "Contacting GitHub",
     READ: "Downloading",
 }
@@ -73,6 +77,33 @@ def anchor_clock(headers, ticks):
     return True
 
 
+def find_tz():
+    """The UTC offset in minutes from the first source that answers, or None.
+
+    A failure here never stops the refresh: the feed is still fetched.
+    """
+    for url, kind in tz.SOURCES:
+        try:
+            response = requests.get(url, headers={"User-Agent": "badger-changelog"},
+                                    timeout=REQUEST_TIMEOUT)
+            try:
+                if response.status_code != 200:
+                    raise OSError("HTTP %d" % response.status_code)
+                body = response.content
+                if len(body) > MAX_TZ_BYTES:
+                    raise ValueError("response larger than %d bytes" % MAX_TZ_BYTES)
+            finally:
+                response.close()
+            minutes = tz.parse(kind, json.loads(body))
+            if minutes is not None:
+                print("[changelog] time zone from %s: %+d min" % (kind, minutes))
+                return minutes
+            print("[changelog] time zone: no offset from", kind)
+        except Exception as e:  # noqa: BLE001 - try the next source
+            print("[changelog] time zone from %s failed: %s" % (kind, e))
+    return None
+
+
 def page_url(page):
     return FEED_URL if page == 1 else "%s?paged=%d" % (FEED_URL, page)
 
@@ -95,11 +126,15 @@ class Refresh:
     """A single refresh run. Call step(ticks) once per frame until done().
 
     `need_more(items)` is asked after each page: True fetches the next page.
+    With `want_tz`, the UTC offset is looked up first and left in `tz`
+    (minutes, or None when it could not be found).
     """
 
-    def __init__(self, ticks, need_more=None):
+    def __init__(self, ticks, need_more=None, want_tz=False):
         self.state = WIFI
         self.need_more = need_more
+        self.want_tz = want_tz
+        self.tz = None
         self.started = ticks
         self.page = 1
         self.items = []
@@ -134,6 +169,9 @@ class Refresh:
                 self._step_wifi(ticks)
             elif self.state == SYNC:
                 _sync_clock()
+                self.state = TZ if self.want_tz else CONNECT
+            elif self.state == TZ:
+                self.tz = find_tz()
                 self.state = CONNECT
             elif self.state == CONNECT:
                 self._step_connect()

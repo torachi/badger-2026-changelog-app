@@ -17,6 +17,7 @@ import clock  # noqa: E402
 import feed  # noqa: E402
 import net  # noqa: E402
 import news  # noqa: E402
+import tz  # noqa: E402
 
 JST = 9 * 3600
 
@@ -215,6 +216,31 @@ class NewsTests(unittest.TestCase):
 
     def test_labels_most_frequent_first(self):
         self.assertEqual(news.labels(ITEMS)[:2], ["Copilot", "Application Security"])
+
+
+class TimeZoneTests(unittest.TestCase):
+    def test_ipwhois(self):
+        # trimmed from a real answer
+        answer = {"ip": "203.0.113.7", "timezone": {"id": "Asia/Tokyo", "abbr": "JST", "is_dst": False,
+                                                    "offset": 32400, "utc": "+09:00"}}
+        self.assertEqual(tz.parse("ipwhois", answer), 540)
+        self.assertEqual(tz.parse("ipwhois", {"timezone": {"offset": -16200}}), -270)   # UTC-4:30
+        self.assertEqual(tz.parse("ipwhois", {"timezone": {"offset": 20700}}), 345)     # Nepal, UTC+5:45
+
+    def test_ipapi(self):
+        self.assertEqual(tz.parse("ipapi", {"timezone": "Asia/Tokyo", "utc_offset": "+0900"}), 540)
+        self.assertEqual(tz.parse("ipapi", {"utc_offset": "-0330"}), -210)
+        self.assertEqual(tz.parse("ipapi", {"utc_offset": "+0000"}), 0)
+
+    def test_bad_answers(self):
+        for kind, answer in (("ipwhois", {}), ("ipwhois", {"timezone": "Asia/Tokyo"}),
+                             ("ipwhois", {"timezone": {"offset": "x"}}),
+                             ("ipwhois", {"timezone": {"offset": 99 * 3600}}),
+                             ("ipwhois", {"timezone": {"offset": 600}}),            # not a quarter hour
+                             ("ipapi", {"utc_offset": "0900"}), ("ipapi", {"utc_offset": "+09:00"}),
+                             ("ipapi", {"error": True, "reason": "RateLimited"}),
+                             ("ipapi", None), ("ipwhois", [1, 2])):
+            self.assertIsNone(tz.parse(kind, answer), (kind, answer))
 
 
 class ClockTests(unittest.TestCase):

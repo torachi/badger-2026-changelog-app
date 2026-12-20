@@ -24,11 +24,12 @@ REFRESH_EVERY_S = 30 * 60      # automatic refresh while the app stays open
 RETRY_MS = (60_000, 120_000, 300_000)
 REPEAT_DELAY_MS = 380          # up/down auto-repeat when held
 REPEAT_EVERY_MS = 110
-SELECT_HOLD_MS = 1000          # hold SELECT this long for the settings
+SELECT_HOLD_MS = 1000          # hold SELECT this long for a screenshot
 AUTO_HOLD_MS = 800             # hold UP or DOWN this long on a story to start the signage
 SCROLL_STEP_PX = 60            # a press of UP or DOWN scrolls the story text this far
 SHOT_PATH = "/changelog_screen.raw"
-SHOT_NOTE_MS = 2000
+SHOT_NOTE_MS = 5000           # how long the screenshot's path stays on screen
+TZ_EVERY_MS = 6 * 3600 * 1000  # how often the automatic time zone is looked up again
 DEFAULT_WATCHED = ["Copilot", "Actions"]
 TZ_STEP = 30                   # minutes
 TZ_MIN, TZ_MAX = -12 * 60, 14 * 60
@@ -36,17 +37,29 @@ STORY_SECONDS = (8, 12, 20, 30)  # signage: time per story, at least
 SCROLL_PX_S = 14               # signage: text scroll speed
 SCROLL_HOLD_MS = 2500          # signage: pause before the text scrolls and after its last line reaches the top
 
-settings = {"watched": list(DEFAULT_WATCHED), "tab": "watched", "tz": 9 * 60,
-            "start": "sign", "story": 12}
+# "tz" is "auto" or a UTC offset in minutes; "tz_auto" is the last offset found
+# for "auto" (UTC+9 until the first lookup).
+SETTINGS_VERSION = 2   # 2: the time zone can be "auto"
+settings = {"watched": list(DEFAULT_WATCHED), "tab": "watched", "tz": "auto", "tz_auto": 9 * 60,
+            "start": "sign", "story": 12, "v": 0}   # a file without "v" is version 1
 State.load("changelog", settings)
+if settings.get("v") != SETTINGS_VERSION:
+    # version 1 stored a fixed offset only because there was no automatic one;
+    # a fresh install has nothing to migrate and already defaults to "auto"
+    settings["tz"] = "auto"
+    settings["v"] = SETTINGS_VERSION
+    State.save("changelog", settings)
 # A damaged or hand-edited state file must not stop the app from starting.
 if not isinstance(settings.get("watched"), list):
     settings["watched"] = list(DEFAULT_WATCHED)
 settings["watched"] = [w for w in settings["watched"] if isinstance(w, str)]
 if settings.get("tab") not in ("watched", "all"):
     settings["tab"] = "watched"
-if not isinstance(settings.get("tz"), int) or not TZ_MIN <= settings["tz"] <= TZ_MAX:
-    settings["tz"] = 9 * 60
+if settings.get("tz") != "auto" and (not isinstance(settings.get("tz"), int)
+                                    or not TZ_MIN <= settings["tz"] <= TZ_MAX):
+    settings["tz"] = "auto"
+if not isinstance(settings.get("tz_auto"), int) or not TZ_MIN <= settings["tz_auto"] <= TZ_MAX:
+    settings["tz_auto"] = 9 * 60
 if settings.get("start") not in ("sign", "list"):
     settings["start"] = "sign"
 if settings.get("story") not in STORY_SECONDS:
@@ -72,10 +85,12 @@ selected = 0
 first = 0
 qr_image = None
 qr_url = None
+menu_page = "main"     # "main", or the setting whose choices are shown
 menu_index = 0
 menu_first = 0
 menu_rows = []
-menu_return = "list"   # where closing the settings goes back to: "list", "story" or "auto"
+menu_keys = []         # what each row acts on
+tz_checked_at = None   # badge.ticks of the last automatic time-zone lookup
 story_elapsed = 0      # ms the story has run in automatic mode
 story_offset = 0       # px its text is scrolled
 story_overflow = 0     # px the text can scroll (until its last line reaches the top)
@@ -98,7 +113,9 @@ shot_note_until = None
 
 
 def offset():
-    return settings["tz"] * 60
+    """The local UTC offset in seconds."""
+    minutes = settings["tz_auto"] if settings["tz"] == "auto" else settings["tz"]
+    return minutes * 60
 
 
 def now():
@@ -153,13 +170,24 @@ def need_more(items):
 def start_refresh(reason):
     global job, last_error
     print("[changelog] refresh (%s)" % reason)
-    job = net.Refresh(badge.ticks, need_more)
+    job = net.Refresh(badge.ticks, need_more, want_tz=tz_due())
     last_error = None
 
 
+def tz_due():
+    return settings["tz"] == "auto" and (tz_checked_at is None
+                                         or badge.ticks - tz_checked_at > TZ_EVERY_MS)
+
+
 def finish_refresh():
-    global job, last_error, last_detail, failures, next_auto
+    global job, last_error, last_detail, failures, next_auto, tz_checked_at
     done, job = job, None
+    if done.want_tz and done.tz is not None:
+        tz_checked_at = badge.ticks
+        if done.tz != settings["tz_auto"]:
+            settings["tz_auto"] = done.tz
+            State.save("changelog", settings)
+            rebuild()
     if done.error:
         last_error = done.error
         last_detail = done.detail
@@ -340,8 +368,12 @@ def handle_list(select):
 
 
 def handle_input():
+    global shot_pending
     select = press_event(BUTTON_SELECT, SELECT_HOLD_MS)
-    if select == "hold" and mode != "menu":
+    if select == "hold":
+        shot_pending = True       # saved after this frame is drawn
+        return
+    if mode == "list" and badge.pressed(BUTTON_LEFT):
         open_menu()
         return
     if mode == "story":
@@ -353,91 +385,143 @@ def handle_input():
 
 
 # ---- settings ----------------------------------------------------------------------------
+#
+# The main page lists one row per setting; a setting with several choices opens
+# its own page. Up/Down move, Right or SELECT opens or chooses, Left goes back.
+
+MAIN = "main"
+TITLES = {MAIN: "SETTINGS", "stories": "STORIES", "labels": "WATCHED LABELS",
+          "start": "START SCREEN", "story": "STORY TIME", "tz": "TIME ZONE"}
+
+
+def tz_name():
+    auto = news.fmt_offset(settings["tz_auto"])
+    return ("Auto, " + auto) if settings["tz"] == "auto" else news.fmt_offset(settings["tz"])
+
+
+def known_labels():
+    labels = news.labels(cache["items"])
+    for label in settings["watched"]:
+        if label not in labels:
+            labels.append(label)
+    return labels
+
+
+def choices(page):
+    """(value, label) pairs on a choice page."""
+    if page == "stories":
+        return (("watched", "Watched labels"), ("all", "All stories"))
+    if page == "start":
+        return (("sign", "Signage (story in AUTO)"), ("list", "Story list"))
+    if page == "story":
+        return tuple((n, "%d s" % n) for n in STORY_SECONDS)
+    if page == "tz":
+        offsets = list(range(TZ_MIN, TZ_MAX + 1, TZ_STEP))
+        if settings["tz_auto"] not in offsets:          # e.g. UTC+5:45
+            offsets.append(settings["tz_auto"])
+            offsets.sort()
+        return (("auto", "Auto (%s)" % news.fmt_offset(settings["tz_auto"])),) + \
+            tuple((m, news.fmt_offset(m)) for m in offsets)
+    return ()
+
+
+SETTING = {"stories": "tab", "start": "start", "story": "story", "tz": "tz"}
+
 
 def build_menu():
-    global menu_rows
-    rows = [("Refresh now", "Updating" if job else None, "action"),
-            ("Screenshot", None, "action"),
-            ("Stories", "Watched" if settings["tab"] == "watched" else "All", "value"),
-            ("Start screen", "Signage" if settings["start"] == "sign" else "List", "value"),
-            ("Story time", "%d s" % settings["story"], "value"),
-            ("Time zone", news.fmt_offset(settings["tz"]), "value"),
-            ("WATCHED LABELS", None, "heading")]
-    known = news.labels(cache["items"])
-    for label in settings["watched"]:
-        if label not in known:
-            known.append(label)
-    for label in known:
-        rows.append((label, label in settings["watched"], "check"))
-    menu_rows = rows
+    """Rows (label, value, kind) for ui.menu, and the key each row acts on."""
+    global menu_rows, menu_keys
+    if menu_page == MAIN:
+        labels = known_labels()
+        watched = sum(1 for label in labels if label in settings["watched"])
+        menu_rows = [
+            ("Refresh now", "Updating" if job else None, "action"),
+            ("Stories", "Watched" if settings["tab"] == "watched" else "All", "sub"),
+            ("Watched labels", "%d of %d" % (watched, len(labels)), "sub"),
+            ("Start screen", "Signage" if settings["start"] == "sign" else "List", "sub"),
+            ("Story time", "%d s" % settings["story"], "sub"),
+            ("Time zone", tz_name(), "sub"),
+        ]
+        menu_keys = ["refresh", "stories", "labels", "start", "story", "tz"]
+    elif menu_page == "labels":
+        labels = known_labels()
+        menu_rows = [(label, label in settings["watched"], "check") for label in labels]
+        menu_keys = labels
+    else:
+        current_value = settings[SETTING[menu_page]]
+        pairs = choices(menu_page)
+        menu_rows = [(label, value == current_value, "radio") for value, label in pairs]
+        menu_keys = [value for value, _ in pairs]
 
 
 def open_menu():
-    global mode, menu_index, menu_first, menu_return
-    menu_return = mode
-    if auto:
-        set_auto(False)
-        menu_return = "auto"
+    global mode
     mode = "menu"
-    menu_index = 0
-    menu_first = 0
+    goto_page(MAIN)
+
+
+def goto_page(page, index=None):
+    global menu_page, menu_index, menu_first
+    menu_page = page
     build_menu()
+    if index is None:
+        # a choice page opens on the current choice
+        index = 0
+        for i, row in enumerate(menu_rows):
+            if row[2] == "radio" and row[1]:
+                index = i
+    menu_index = index
+    menu_first = 0
 
 
 def close_menu():
-    global mode
     State.save("changelog", settings)
     rebuild()
-    if menu_return in ("story", "auto") and current() is not None:
-        mode = "story"
-        set_auto(menu_return == "auto")
-    else:
-        open_list()
+    open_list()
 
 
 def handle_menu(select):
-    """Up/Down move, Right or SELECT acts (steps a value forward), Left closes."""
-    global menu_index, menu_first, shot_pending
+    """Up/Down move, Right or SELECT opens / chooses / toggles, Left goes back."""
+    global menu_index, menu_first, tz_checked_at
     if badge.pressed(BUTTON_LEFT):
-        close_menu()
-        return
-    step = 0
-    if repeat(BUTTON_DOWN):
-        step = 1
-    if repeat(BUTTON_UP):
-        step = -1
-    if step:
-        menu_index = (menu_index + step) % len(menu_rows)
-        if menu_rows[menu_index][2] == "heading":
-            menu_index = (menu_index + step) % len(menu_rows)
-    label, value, kind = menu_rows[menu_index]
-    act = select == "tap" or repeat(BUTTON_RIGHT)
-    if act and kind == "value":
-        if label == "Time zone":
-            tz = settings["tz"] + TZ_STEP
-            settings["tz"] = TZ_MIN if tz > TZ_MAX else tz
-        elif label == "Stories":
-            settings["tab"] = "all" if settings["tab"] == "watched" else "watched"
-        elif label == "Start screen":
-            settings["start"] = "list" if settings["start"] == "sign" else "sign"
-        elif label == "Story time":
-            i = STORY_SECONDS.index(settings["story"]) + 1
-            settings["story"] = STORY_SECONDS[i % len(STORY_SECONDS)]
-    elif act and kind == "action":
-        if label == "Refresh now" and job is None:
-            start_refresh("manual")
-        elif label == "Screenshot":
+        if menu_page == MAIN:
             close_menu()
-            shot_pending = True     # saved after the next frame is drawn
-            return
-    elif act and kind == "check":
-        if label in settings["watched"]:
-            settings["watched"].remove(label)
         else:
-            settings["watched"].append(label)
+            goto_page(MAIN, menu_keys_main_index(menu_page))
+        return
+    if repeat(BUTTON_DOWN):
+        menu_index = (menu_index + 1) % len(menu_rows)
+    if repeat(BUTTON_UP):
+        menu_index = (menu_index - 1) % len(menu_rows)
+    if select == "tap" or badge.pressed(BUTTON_RIGHT):
+        key = menu_keys[menu_index]
+        kind = menu_rows[menu_index][2]
+        if kind == "action":
+            if job is None:
+                start_refresh("manual")
+        elif kind == "sub":
+            goto_page(key)
+            return
+        elif kind == "check":
+            if key in settings["watched"]:
+                settings["watched"].remove(key)
+            else:
+                settings["watched"].append(key)
+        elif kind == "radio":
+            settings[SETTING[menu_page]] = key
+            if menu_page == "tz" and key == "auto":
+                tz_checked_at = None          # look it up again on the next refresh
+                if job is None:
+                    start_refresh("time zone")
+            goto_page(MAIN, menu_keys_main_index(menu_page))
+            return
     build_menu()
     visible = int((ui.LIST_BOTTOM - ui.HEADER_H - 18) // 20)
     menu_first = list_first(menu_index, menu_first, len(menu_rows), visible)
+
+
+def menu_keys_main_index(page):
+    return ("refresh", "stories", "labels", "start", "story", "tz").index(page)
 
 
 # ---- screenshot ---------------------------------------------------------------------------
@@ -488,7 +572,7 @@ def list_view():
         "top": top_count,
         "tab": settings["tab"],
         "tabs": (("watched", "Watched", counts["watched"]), ("all", "All", counts["all"])),
-        "hint": "Hold SELECT: settings",
+        "hint": "LEFT: settings",
         "date": header_date(),
         "ago": lambda item: news.ago(item["at"], t, offset()),
         "digest": news.digest(order if settings["tab"] == "watched" else cache["items"], t, offset())
@@ -502,10 +586,10 @@ def list_view():
             view["empty"], view["empty_hint"] = "Fetching the changelog...", ""
         elif cache["items"]:
             view["empty"] = "Nothing on this tab"
-            view["empty_hint"] = "Hold SELECT to choose labels or show All"
+            view["empty_hint"] = "Press LEFT for settings: labels, or All stories"
         else:
             view["empty"] = "No stories yet"
-            view["empty_hint"] = "Hold SELECT, then Refresh now (needs Wi-Fi)"
+            view["empty_hint"] = "Press LEFT, then Refresh now (needs Wi-Fi)"
     return view
 
 
@@ -557,7 +641,7 @@ def update():
         ui.news_list(list_view())
     elif mode == "menu":
         ui.menu({"rows": menu_rows, "selected": menu_index, "first": menu_first,
-                 "date": header_date()})
+                 "date": header_date(), "title": TITLES[menu_page], "main": menu_page == MAIN})
 
     if shot_pending:
         shot_pending = False

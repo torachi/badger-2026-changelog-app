@@ -5,8 +5,9 @@ Read the latest GitHub Changelog posts, or run them as a self-scrolling news sig
 ## Requirements
 
 - Wi-Fi details in `secrets.py` (set them in the Settings app or over USB).
-- Internet access to `blog.github.com` (the changelog feed) and an NTP server
-  (the clock, for "today" and "yesterday").
+- Internet access to `blog.github.com` (the changelog feed), an NTP server
+  (the clock) and `ipwho.is` or `ipapi.co` (the time zone, from the badge's
+  public IP address; turn it off by choosing a time zone in Settings).
 - The October 2026 badge firmware or later.
 
 ## Using it
@@ -25,21 +26,23 @@ bar above the footer shows the time left; the footer says AUTO.
 | --- | --- | --- | --- |
 | Up / Down (tap) | Move (hold to keep moving) | Scroll the text; while AUTO, stop where it is | Move |
 | Up / Down (hold 0.8 s) | - | Start AUTO (signage) | - |
-| Left | - | Back to the story list | Close |
-| Right | Open the story | - | Change the value, run, toggle |
+| Left | Settings | Back to the story list | Back (closes the settings) |
+| Right | Open the story | - | Open, choose or toggle |
 | Select (tap) | Open the story | - | Same as Right |
-| Select (hold 1 s) | Settings | Settings | - |
+| Select (hold 1 s) | Screenshot | Screenshot | Screenshot |
 | Home | Return to the badge menu | | |
 
 The app starts on a story in AUTO mode, or on the story list (Settings > Start
 screen).
 
-Settings: **Refresh now** fetches the feed, **Screenshot** saves the screen
-behind the settings to `/changelog_screen.raw`, **Stories** shows the Watched
-labels or All, **Start screen** chooses signage or the story list,
-**Story time** is the shortest time per story in AUTO (8, 12, 20 or 30 s),
-**Time zone** sets "today" and "yesterday", and the labels below choose what
-Watched shows.
+A screenshot goes to `/changelog_screen.raw`; its path shows for 5 seconds.
+
+Settings: **Refresh now** fetches the feed. Each of the others opens a page
+of choices: **Stories** (the Watched labels, or All), **Watched labels** (tick
+the ones to follow), **Start screen** (signage or the story list),
+**Story time** (the shortest time per story in AUTO: 8, 12, 20 or 30 s) and
+**Time zone** (Auto, found from the badge's public IP address every 6 hours,
+or a fixed UTC offset).
 
 - **Top stories.** Copilot model news (launches, changes and deprecations) and
   retirements from today and yesterday are lifted to the top, marked with a

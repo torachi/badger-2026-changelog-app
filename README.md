@@ -21,8 +21,10 @@ code that opens the full post on your phone.
 
 ## Features
 
-- **Three screens.** The story list, a story and the settings, driven with
-  Up, Down, Left, Right and Select only.
+- **Three screens.** The settings, the story list and a story, side by side
+  and driven with Up, Down, Left, Right and Select only.
+- **Automatic time zone** from the badge's public IP address (ipwho.is, with
+  ipapi.co as a fallback), so "today" and "yesterday" are local.
 - **Story and signage in one.** A story has a 25 px headline, the whole post
   in 16 px type and a QR code in the corner. Up/Down scroll it; hold Up or
   Down and it runs as signage (AUTO): the text scrolls until its last line
@@ -50,7 +52,9 @@ code that opens the full post on your phone.
 - A GitHub Universe 2026 badge with the October 2026 firmware or later
   (tested on the 2026-10-13 build, MicroPython 1.29.0-preview).
 - Wi-Fi details on the badge (Settings app, or `secrets.py` over USB).
-- Internet access to `blog.github.com` and an NTP server.
+- Internet access to `blog.github.com`, an NTP server, and `ipwho.is` or
+  `ipapi.co` for the automatic time zone (they see the badge's public IP
+  address; choose a fixed time zone in Settings to turn this off).
 - On your computer: `mpremote` (`python3 -m pip install mpremote`).
 
 ## Install
@@ -87,19 +91,22 @@ mass-storage session. Back up the original first.
 ## Using it
 
 See [`changelog/README.md`](changelog/README.md) for the buttons. In short:
-on the story list, Up/Down choose and Right or Select opens the story; on a
-story, Up/Down scroll, holding Up or Down starts the signage, and Left goes
-back to the list. Holding Select for a second opens the settings, where Left
-closes them.
+the settings, the story list and a story sit side by side, and Left/Right
+move between them. On the story list, Up/Down choose and Right or Select opens
+the story; on a story, Up/Down scroll, holding Up or Down starts the signage,
+and Left goes back. In the settings, Right or Select opens a page of choices
+and Left goes back. Holding Select for a second saves a screenshot from any
+screen.
 
 ## How it works
 
 | File | Role |
 | --- | --- |
 | `changelog/__init__.py` | App state, input, refresh scheduling, settings and the view model |
-| `changelog/net.py` | One refresh as a per-frame state machine: Wi-Fi, NTP, feed pages in 512-byte chunks |
+| `changelog/net.py` | One refresh as a per-frame state machine: Wi-Fi, NTP, time zone, feed pages in 512-byte chunks |
 | `changelog/feed.py` | Streaming RSS parser: items, labels, model detection, HTML to plain text |
 | `changelog/news.py` | Top stories, tabs, yesterday's digest and age labels |
+| `changelog/tz.py` | The UTC offset from an IP time-zone answer |
 | `changelog/clock.py` | Calendar maths on Unix time; when the clock can be trusted |
 | `changelog/ui.py` | Drawing (320x240, GitHub dark theme) |
 | `tools/build_icon.py` | Draws `changelog/icon.png` |

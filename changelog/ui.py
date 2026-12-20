@@ -492,33 +492,41 @@ def sign_empty(view):
 # ---- settings ----------------------------------------------------------------------
 
 def menu(view):
-    """Settings: rows of (label, value, kind) where kind is "action", "value" or "check"."""
+    """Settings: rows of (label, value, kind).
+
+    kind "action" runs something, "sub" opens a page of choices, "radio" is one
+    choice (value True when chosen) and "check" a label to watch.
+    """
     rect_fill(0, 0, W, H, BG)
     header({"date": view.get("date")})
     y = HEADER_H + 4
-    small("SETTINGS", PAD, y + 2, DIM)
+    small(view.get("title", "SETTINGS"), PAD, y + 2, DIM)
     y += 14
     rows = view["rows"]
     first = view["first"]
     visible = int((LIST_BOTTOM - y) // 20)
     for index in range(first, min(len(rows), first + visible)):
         label, value, kind = rows[index]
-        selected = index == view["selected"]
-        if selected:
+        if index == view["selected"]:
             rect_fill(0, y, W, 20, SELECT)
             rect_fill(0, y + 2, 3, 16, TAB)
-        if kind == "heading":
-            small(label, PAD, y + 8, DIM)
-        elif kind == "check":
+        if kind == "check":
             box(PAD, y + 4, 12, 12, ACCENT if value else LINE, 3)
             if value:
                 small("x", PAD + 3, y + 6, WHITE)
             sans(fit(label, 13, W - 3 * PAD - 16), PAD + 18, y + 3, 13, TEXT)
+        elif kind == "radio":
+            screen.pen = ACCENT if value else LINE
+            screen.shape(shape.circle(PAD + 6, y + 10, 6))
+            if value:
+                screen.pen = WHITE
+                screen.shape(shape.circle(PAD + 6, y + 10, 2.5))
+            sans(fit(label, 13, W - 3 * PAD - 16), PAD + 18, y + 3, 13, TEXT)
         else:
             sans(label, PAD, y + 3, 13, TEXT)
             if value is not None:
-                small(("%s >" % value) if kind == "value" else value, W - PAD, y + 7,
-                      ACCENT if kind == "value" else MUTED, "right")
+                small(("%s >" % value) if kind == "sub" else value, W - PAD, y + 7,
+                      ACCENT if kind == "sub" else MUTED, "right")
         y += 20
     if len(rows) > visible:
         top = HEADER_H + 18
@@ -526,7 +534,12 @@ def menu(view):
         h = max(10, int(track * visible / len(rows)))
         bar_y = top + int((track - h) * first / max(1, len(rows) - visible))
         box(W - 4, bar_y, 3, h, LINE, 1)
-    _hints(("SELECT/RIGHT", "Change"), ("LEFT", "Close"))
+    if view.get("main"):
+        _hints(("SELECT/RIGHT", "Open"), ("LEFT", "Close"))
+    elif rows and rows[0][2] == "check":
+        _hints(("SELECT/RIGHT", "Toggle"), ("LEFT", "Back"))
+    else:
+        _hints(("SELECT/RIGHT", "Choose"), ("LEFT", "Back"))
 
 
 def toast(title, detail, warn):
