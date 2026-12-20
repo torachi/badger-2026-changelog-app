@@ -42,8 +42,13 @@ code that opens the full post on your phone.
   until the days are covered: 7 days was 4 pages, about 25 s on the badge.
 - **Yesterday's digest** beside the tabs: new, retired, model and improved
   counts for local yesterday, as many as fit.
-- **A button row at the bottom of every screen** says what each button does;
-  the refresh status and the clock sit in the header.
+- **A button row at the bottom of every screen** shows what Left, Right and
+  Select do, each above its button; the refresh status and the clock sit in
+  the header.
+- **Stays responsive while fetching.** Parsing a story takes up to 0.3 s on
+  the badge, so it runs in 12 ms slices between frames, and the stories are
+  saved a few at a time. Only opening each connection (about 0.4 s a page)
+  still pauses the screen.
 - **Readable posts.** Lists are kept, and each table row becomes a card, so a
   deprecation notice shows "Kimi K3" with "Deprecation date: 2026-12-18" and
   "Suggested alternative: Kimi K3.1 Pro" under it.
@@ -97,8 +102,8 @@ mass-storage session. Back up the original first.
 
 See [`changelog/README.md`](changelog/README.md) for the buttons. In short:
 the settings, the story list and a story sit side by side, and Left/Right
-move between them. On the story list, Up/Down choose and Right or Select opens
-the story; on a story, Up/Down scroll, holding Up or Down starts the signage,
+move between them. On the story list, Up/Down choose, Right opens the story
+and Select switches between the Watched labels and All; on a story, Up/Down scroll, holding Up or Down starts the signage,
 and Left goes back. In the settings, Right or Select opens a page of choices
 and Left goes back. Holding Select for a second saves a screenshot from any
 screen.

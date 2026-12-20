@@ -13,8 +13,9 @@ Read the latest GitHub Changelog posts, or run them as a self-scrolling news sig
 ## Using it
 
 There are three screens: the **story list**, a **story** and the **settings**.
-The bottom row of every screen shows what the buttons do; the header shows the
-refresh status, or else the date and time.
+The bottom row of every screen shows what Left, Right and Select do, each
+above its button; the header shows the refresh status, or else the date and
+time.
 Only Up, Down, Left, Right and Select are used; the Back and Menu touch pads
 are not.
 
@@ -22,7 +23,7 @@ A story shows its headline, the whole post and a QR code that opens it on your
 phone. Read it by hand, or hold Up or Down to run it as **signage**: the text
 scrolls by itself until its last line reaches the top, then the next story
 follows. A story stays at least the story time (Settings, 12 s at first). The
-line on top of the button row shows the time left, and the row says AUTO.
+line on top of the button row shows the time left, and the top row says AUTO.
 
 | Button | Story list | Story | Settings |
 | --- | --- | --- | --- |
@@ -30,7 +31,7 @@ line on top of the button row shows the time left, and the row says AUTO.
 | Up / Down (hold 0.8 s) | - | Start AUTO (signage) | - |
 | Left | Settings | Back to the story list | Back (closes the settings) |
 | Right | Open the story | - | Open, choose or toggle |
-| Select (tap) | Open the story | - | Same as Right |
+| Select (tap) | Switch Watched / All | - | Same as Right |
 | Select (hold 1 s) | Screenshot | Screenshot | Screenshot |
 | Home | Return to the badge menu | | |
 

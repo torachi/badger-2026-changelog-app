@@ -3,20 +3,23 @@
 #
 # Adapted from torachi/badger-2026-weather-app (weather/net.py). The job
 # advances one bounded step per frame so the screen keeps drawing and the
-# buttons keep working. Each feed page (about 40 KB, roughly 6 s at the badge's
-# TLS throughput) is read in small chunks across frames and parsed as it
-# arrives. Older pages are fetched only while they are needed to cover the
-# days chosen in Settings (7 days is about 4 pages, 25 s).
+# buttons keep working. Reading a feed page is quick (about 40 KB in under a
+# second); turning its items into stories is what takes time on the badge
+# (about 2 s a page), so that runs in slices of SLICE_MS per frame. Older
+# pages are fetched only while they are needed to cover the days chosen in
+# Settings (7 days is about 4 pages).
 
 import gc
 import json
+import time
 
 import clock
 import feed
 import tz
 
 FEED_URL = "https://blog.github.com/changelog/feed/"   # github.blog redirects here
-CHUNK = 512          # about 80 ms of data at the badge's ~6.5 KB/s TLS rate
+CHUNK = 1024         # read per frame: a few ms on the badge
+SLICE_MS = 12        # parsing per frame, so the screen and buttons keep up
 REQUEST_TIMEOUT = 15
 PAGE_BYTES = 40000   # typical page size, for the progress bar
 # Responses are untrusted: MicroPython's requests does not verify TLS
@@ -26,13 +29,14 @@ MAX_PAGES = 12          # a safety stop: 7 days took 4 pages in December 2026
 MAX_TZ_BYTES = 4 * 1024   # a time zone answer is under 1 KB
 WIFI_TIMEOUT_MS = 30000
 
-IDLE, WIFI, SYNC, TZ, CONNECT, READ, DONE, FAILED = range(8)
+IDLE, WIFI, SYNC, TZ, CONNECT, READ, PARSE, DONE, FAILED = range(9)
 LABELS = {
     WIFI: "Connecting Wi-Fi",
     SYNC: "Syncing clock",
     TZ: "Finding time zone",
     CONNECT: "Contacting GitHub",
     READ: "Downloading",
+    PARSE: "Reading stories",
 }
 
 try:
@@ -58,6 +62,13 @@ def _sync_clock():
     except Exception as e:  # noqa: BLE001 - any failure just means no NTP
         print("[changelog] ntp failed:", e)
     return _ntp_done
+
+
+def _ms():
+    """A millisecond clock (ticks_ms on the badge; it wraps after days, not minutes)."""
+    if hasattr(time, "ticks_ms"):
+        return time.ticks_ms()
+    return int(time.monotonic() * 1000)
 
 
 def anchor_clock(headers, ticks):
@@ -145,6 +156,7 @@ class Refresh:
         self._response = None
         self._raw = None
         self._ticks = ticks
+        self._step_started = 0
 
     # -- status for the UI ------------------------------------------------------
     def done(self):
@@ -152,7 +164,7 @@ class Refresh:
 
     def label(self):
         text = LABELS.get(self.state, "")
-        if self.state in (CONNECT, READ) and self.page > 1:
+        if self.state in (CONNECT, READ, PARSE) and self.page > 1:
             text += " (page %d)" % self.page
         return text
 
@@ -164,6 +176,7 @@ class Refresh:
     # -- the steps -------------------------------------------------------------
     def step(self, ticks):
         self._ticks = ticks
+        self._step_started = _ms()
         try:
             if self.state == WIFI:
                 self._step_wifi(ticks)
@@ -177,6 +190,9 @@ class Refresh:
                 self._step_connect()
             elif self.state == READ:
                 self._step_read()
+            elif self.state == PARSE:
+                if self._parser.work(self._over):
+                    self._page_done()
         except Exception as e:  # noqa: BLE001 - reported on screen, retried later
             self._fail(short_error(e), "%s: %s" % (type(e).__name__, e))
 
@@ -199,15 +215,16 @@ class Refresh:
             raise OSError("HTTP %d" % response.status_code)
         anchor_clock(getattr(response, "headers", None), self._ticks)
         self._response = response
-        self._parser = feed.Parser()
+        self._parser = feed.Parser(lazy=True)
         self.received = 0
         self._raw = getattr(response, "raw", None)
         if self._raw is None or not hasattr(self._raw, "read"):
             body = response.content
             if len(body) > MAX_PAGE_BYTES:
                 raise ValueError("response larger than %d bytes" % MAX_PAGE_BYTES)
+            self._close()
             self._parser.feed(body)
-            self._page_done()
+            self.state = PARSE
         else:
             self.state = READ
 
@@ -218,8 +235,10 @@ class Refresh:
             if self.received > MAX_PAGE_BYTES:
                 raise ValueError("response larger than %d bytes" % MAX_PAGE_BYTES)
             self._parser.feed(chunk)
+            self._parser.work(self._over)
             return
-        self._page_done()
+        self._close()
+        self.state = PARSE          # finish the items still waiting
 
     def _page_done(self):
         self._close()
@@ -234,6 +253,10 @@ class Refresh:
             self.state = CONNECT
         else:
             self.state = DONE
+
+    def _over(self):
+        """True once this frame's parsing time is used up."""
+        return _ms() - self._step_started > SLICE_MS
 
     def _fail(self, message, detail=None):
         self._close()

@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 
@@ -102,6 +103,7 @@ story_url = None       # the story those belong to
 story_started = 0      # badge.ticks when it was shown (the headline runs from then)
 
 job = None
+saver = None           # the cache being written, a story per frame
 last_error = None
 last_detail = None
 failures = 0
@@ -216,10 +218,56 @@ def finish_refresh():
     t = now()
     cache["at"] = t or 0
     cache["items"] = items
-    State.save("changelog_cache", cache)
+    start_saving()
     next_auto = badge.ticks + REFRESH_EVERY_S * 1000
     rebuild()
     print("[changelog] %d stories, %d pages" % (len(items), done.page))
+
+
+CACHE_PATH = "/state/changelog_cache.json"   # where State.load("changelog_cache") reads
+
+
+def start_saving():
+    global saver
+    finish_saving()          # a save still running is superseded
+    saver = save_steps()
+
+
+def save_steps():
+    """Write the cache a story per frame: State.save of 40 stories (74 KB) stops
+    the badge for over a second. The file is written beside the old one and
+    swapped in at the end, so an interrupted save keeps the previous cache."""
+    tmp = CACHE_PATH + ".tmp"
+    with open(tmp, "w") as f:
+        f.write('{"at": %d, "items": [' % cache["at"])
+        for index, item in enumerate(cache["items"]):
+            if index:
+                f.write(", ")
+            f.write(json.dumps(item))
+            yield
+        f.write("]}")
+    try:
+        os.remove(CACHE_PATH)
+    except OSError:
+        pass
+    os.rename(tmp, CACHE_PATH)
+
+
+def step_saving():
+    global saver
+    if saver is not None:
+        try:
+            next(saver)
+        except StopIteration:
+            saver = None
+        except OSError as e:
+            print("[changelog] saving the stories failed:", e)
+            saver = None
+
+
+def finish_saving():
+    while saver is not None:
+        step_saving()
 
 
 def refresh_due():
@@ -372,6 +420,10 @@ def open_list():
 
 def handle_list(select):
     global selected, first
+    if select == "tap":
+        settings["tab"] = "all" if settings["tab"] == "watched" else "watched"
+        State.save("changelog", settings)
+        rebuild()
     if not order:
         return
     if repeat(BUTTON_DOWN):
@@ -379,7 +431,7 @@ def handle_list(select):
     if repeat(BUTTON_UP):
         selected = (selected - 1) % len(order)
     first = list_first(selected, first, len(order), rows_visible())
-    if select == "tap" or badge.pressed(BUTTON_RIGHT):
+    if badge.pressed(BUTTON_RIGHT):
         open_story(False)
 
 
@@ -606,7 +658,7 @@ def list_view():
             view["empty"], view["empty_hint"] = "Fetching the changelog...", ""
         elif cache["items"]:
             view["empty"] = "Nothing on this tab"
-            view["empty_hint"] = "Press LEFT for settings: labels, or All stories"
+            view["empty_hint"] = "Press SELECT for All, or LEFT to choose labels"
         else:
             view["empty"] = "No stories yet"
             view["empty_hint"] = "Press LEFT, then Refresh now (needs Wi-Fi)"
@@ -639,6 +691,7 @@ def update():
     global shot_pending, shot_note, shot_note_until, clock_known
     handle_input()
 
+    step_saving()
     if job is not None:
         job.step(badge.ticks)
         if job.done():
@@ -676,6 +729,7 @@ def update():
 
 
 def on_exit():
+    finish_saving()
     if job is not None:
         job.cancel()
     State.save("changelog", settings)

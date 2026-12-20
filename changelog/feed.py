@@ -1,9 +1,11 @@
 # Streaming parser for the GitHub Changelog RSS feed.
 #
 # The badge reads the feed in small chunks between frames, so the parser takes
-# bytes as they arrive and turns each complete <item> into a small dict right
-# away; the raw XML is never held in full. Only the standard string methods
-# are used, so the same code runs in MicroPython and in the desktop tests.
+# bytes as they arrive and cuts out each complete <item>; the raw XML is never
+# held in full. Turning an item into a dict takes up to 300 ms on the badge,
+# far longer than a frame, so on the badge (lazy=True) that work is done in
+# slices by work(), a little every frame. Only the standard string methods are
+# used, so the same code runs in MicroPython and in the desktop tests.
 
 import clock
 
@@ -25,6 +27,7 @@ ROW = "\x01"
 FIELD = "\x02"
 MAX_BODY = 2000
 MAX_ITEM_BYTES = 32 * 1024   # a real item is 3-5 KB; skip anything far larger
+SLICE_TAGS = 4               # HTML tags converted between two checks of the time budget (a few ms)
 
 # Characters outside ASCII that the badge fonts cannot draw.
 _FOLD = {
@@ -43,11 +46,37 @@ _BREAKS = ("p", "/p", "br", "br/", "li", "tr", "/tr", "h1", "h2", "h3", "h4",
 
 
 class Parser:
-    """Feed it chunks of the RSS body; complete items appear in `items`."""
+    """Feed it chunks of the RSS body; complete items appear in `items`.
 
-    def __init__(self):
+    With lazy=True, feed() only cuts items out, and work() parses them.
+    """
+
+    def __init__(self, lazy=False):
         self.items = []
+        self.lazy = lazy
         self._buf = b""
+        self._waiting = []     # item texts not parsed yet
+        self._job = None       # the generator parsing the current one
+
+    def busy(self):
+        return bool(self._waiting) or self._job is not None
+
+    def work(self, over=None):
+        """Parse waiting items until `over()` says the time is up; True when done."""
+        while self.busy():
+            if self._job is None:
+                self._job = _item_steps(self._waiting.pop(0))
+            try:
+                next(self._job)
+            except StopIteration as done:
+                self._job = None
+                if done.value is not None:
+                    self.items.append(done.value)
+            except (UnicodeError, ValueError):
+                self._job = None
+            if over is not None and over():
+                return not self.busy()
+        return True
 
     def feed(self, chunk):
         self._buf += chunk
@@ -66,17 +95,31 @@ class Parser:
             raw = self._buf[start + 6:end]
             self._buf = self._buf[end + 7:]
             try:
-                item = parse_item(raw.decode("utf-8"))
-            except (UnicodeError, ValueError):
-                item = None
-            if item is not None:
-                self.items.append(item)
+                self._waiting.append(raw.decode("utf-8"))
+            except UnicodeError:
+                continue
+            if not self.lazy:
+                self.work()
 
 
 # ---- one item ---------------------------------------------------------------------
 
 def parse_item(text):
-    """The XML between <item> and </item> -> dict, or None without a title or link.
+    """The XML between <item> and </item> -> dict, or None without a title or link."""
+    return _run(_item_steps(text))
+
+
+def _run(steps):
+    """Run a generator from the *_steps functions to the end; its return value."""
+    try:
+        while True:
+            next(steps)
+    except StopIteration as done:
+        return done.value
+
+
+def _item_steps(text):
+    """parse_item as a generator that yields between slices of work.
 
     Keys are short because the items are saved to /state:
     t title, u link, at Unix time, k kind, c labels, m model news,
@@ -93,13 +136,13 @@ def parse_item(text):
             kind = KINDS.get(value, "other")
         elif value and value not in labels:
             labels.append(value)
-    summary = html_text(_first_paragraph(_cdata(_tag(text, "description"))), MAX_SUMMARY)
+    summary = yield from _html_steps(_first_paragraph(_cdata(_tag(text, "description"))), MAX_SUMMARY)
     body = _cdata(_tag(text, "content:encoded"))
     cut = body.find("share-your-feedback")
     if cut >= 0:
         body = body[:body.rfind("<", 0, cut)]
     tables = []
-    body = html_text(body, MAX_BODY, tables)
+    body = yield from _html_steps(body, MAX_BODY, tables)
     item = {
         "t": title,
         "u": link,
@@ -157,6 +200,11 @@ def parse_date(text):
 # ---- HTML to plain text ---------------------------------------------------------
 
 def html_text(html, limit, tables=None):
+    """Plain ASCII text with one paragraph per line; see _html_steps."""
+    return _run(_html_steps(html, limit, tables))
+
+
+def _html_steps(html, limit, tables=None):
     """Plain ASCII text with one paragraph per line, at most `limit` characters.
 
     List items start with "- ". Tables become one card per row, because the
@@ -177,7 +225,11 @@ def html_text(html, limit, tables=None):
             out.append(text)
             size[0] += len(text) + 1
 
+    tags = 0
     while pos < len(html) and size[0] < limit:
+        tags += 1
+        if tags % SLICE_TAGS == 0:
+            yield
         lt = html.find("<", pos)
         if lt < 0:
             lt = len(html)
@@ -239,15 +291,19 @@ def html_text(html, limit, tables=None):
 
 
 def clean(text):
-    """Decode entities, fold to ASCII and collapse whitespace."""
+    """Decode entities, fold to ASCII and collapse whitespace.
+
+    Written for MicroPython speed: the string methods run in C, and the slow
+    per-character loop only runs for the rare text that is still not ASCII.
+    """
     text = _entities(text)
-    out = []
-    for ch in text:
-        if ch < "\x80":
-            out.append(ch)
-        else:
-            out.append(_FOLD.get(ch, ""))
-    return " ".join("".join(out).split())
+    if len(text.encode()) != len(text):          # some character is not ASCII
+        for ch, ascii in _FOLD.items():
+            if ch in text:
+                text = text.replace(ch, ascii)
+        if len(text.encode()) != len(text):
+            text = "".join(ch for ch in text if ch < "\x80")
+    return " ".join(text.split())
 
 
 def _entities(text):

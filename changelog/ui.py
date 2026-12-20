@@ -257,22 +257,43 @@ def tabs(view):
     rect_fill(0, y + TABS_H - 1, W, 1, LINE)
 
 
-def nav(pairs, note=None, progress=None, tone=None):
-    """The button row at the bottom: (button, action) pairs, an optional note on
-    the right, and an optional progress line along its top edge."""
+def nav(left=None, right=None, select=None, progress=None, tone=None):
+    """The button row at the bottom, laid out like the buttons under the screen:
+    Left, Right and Select from left to right, each action above its button.
+    An optional progress line runs along its top edge."""
     y = LIST_BOTTOM
     rect_fill(0, y, W, NAV_H, PANEL)
     rect_fill(0, y, W, 1, LINE)
     if progress is not None:
         rect_fill(0, y, int(W * min(1, max(0, progress))), 2, tone or ACCENT)
-    x = PAD
-    for key, action in pairs:
-        small(key, x, y + 5, TEXT)
-        x += small_width(key) + 4
-        small(action, x, y + 5, MUTED)
-        x += small_width(action) + 12
-    if note:
-        small(note[0], W - PAD, y + 5, note[1], "right")
+    third = W // 3
+    for slot, (icon, action) in enumerate(((_icon_left, left), (_icon_right, right),
+                                           (_icon_select, select))):
+        if slot:
+            rect_fill(slot * third, y + 5, 1, NAV_H - 10, LINE)
+        if not action:
+            continue
+        w = 12 + small_width(action)
+        x = slot * third + (third - w) // 2
+        icon(x, y + 6, TEXT)
+        small(action, x + 12, y + 5, MUTED)
+
+
+def _icon_left(x, y, pen):
+    sans("<", x, y - 1, SMALL, pen)
+
+
+def _icon_right(x, y, pen):
+    sans(">", x + 1, y - 1, SMALL, pen)
+
+
+def _icon_select(x, y, pen):
+    """The return arrow printed on the Select button."""
+    screen.pen = pen
+    screen.line(x + 8, y, x + 8, y + 6)
+    screen.line(x + 8, y + 6, x + 1, y + 6)
+    screen.line(x + 1, y + 6, x + 4, y + 3)
+    screen.line(x + 1, y + 6, x + 4, y + 9)
 
 
 # ---- the list ----------------------------------------------------------------------
@@ -293,7 +314,7 @@ def news_list(view):
         _scrollbar(len(items), first, (LIST_BOTTOM - LIST_TOP) / ROW_H)
     header(view)
     tabs(view)
-    nav((("UP/DOWN", "Move"), ("RIGHT", "Open"), ("LEFT", "Settings")))
+    nav("Settings", "Open", "Show All" if view["tab"] == "watched" else "Show Watched")
 
 
 def _row(item, y, selected, top, view):
@@ -367,14 +388,16 @@ def sign(view):
     bar = MODEL[2] if item.get("m") else tone
     title, text, top, visible = sign_layout(item)
 
-    # pills and label; position and age on the right ("1/36  Yesterday")
+    # pills and label; mode, position and age on the right ("AUTO 1/36  Yesterday")
     x = pills(item, PAD + 4, 7, 14)
     age = view["age"]
     where = "%d/%d" % (view["index"] + 1, view["total"])
+    if view["auto"]:
+        where = "AUTO " + where
     right = W - PAD - sans_width(age, 15)
     sans(age, W - PAD, 8, 15, MUTED, "right")
     right -= sans_width(where, 15) + 8
-    sans(where, right, 8, 15, MODEL[2] if view.get("top") else DIM)
+    sans(where, right, 8, 15, ACCENT if view["auto"] else MODEL[2] if view.get("top") else DIM)
     label = item["c"][0] if item["c"] else ""
     sans(fit(label, 15, right - 10 - x), x + 2, 8, 15, MUTED)
 
@@ -405,10 +428,10 @@ def sign(view):
 
     # buttons; the line on top shows the time left (AUTO) or the scroll position
     if view["auto"]:
-        nav((("UP/DOWN", "Stop"), ("LEFT", "List")), ("AUTO", ACCENT), view["progress"], bar)
+        nav("List", progress=view["progress"], tone=bar)
     else:
-        nav((("UP/DOWN", "Scroll"), ("HOLD", "Auto"), ("LEFT", "List")), None,
-            view["offset"] / view["overflow"] if view["overflow"] else None, LINE)
+        nav("List", progress=view["offset"] / view["overflow"] if view["overflow"] else None,
+            tone=LINE)
 
 
 def _marquee(text, x, y, width, ms):
@@ -441,7 +464,7 @@ def sign_empty(view):
         sans("! " + status["error"], W // 2, 130, 15, WARN, "center")
     else:
         sans(view.get("empty", "No stories yet"), W // 2, 130, 15, MUTED, "center")
-    nav((("LEFT", "List"),))
+    nav("List")
 
 
 # ---- settings ----------------------------------------------------------------------
@@ -491,11 +514,11 @@ def menu(view):
         bar_y = top + int((track - h) * first / max(1, len(rows) - visible))
         box(W - 4, bar_y, 3, h, LINE, 1)
     if view.get("main"):
-        nav((("UP/DOWN", "Move"), ("RIGHT", "Open"), ("LEFT", "Close")))
+        nav("Close", "Open", "Open")
     elif rows and rows[0][2] == "check":
-        nav((("UP/DOWN", "Move"), ("RIGHT", "Toggle"), ("LEFT", "Back")))
+        nav("Back", "Toggle", "Toggle")
     else:
-        nav((("UP/DOWN", "Move"), ("RIGHT", "Choose"), ("LEFT", "Back")))
+        nav("Back", "Choose", "Choose")
 
 
 def toast(title, detail, warn):
