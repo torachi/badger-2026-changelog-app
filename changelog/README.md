@@ -24,7 +24,9 @@ A story shows its headline and the whole post across the full width. Read it
 by hand, or hold Up or Down to run it as **signage** (AUTO, shown by a play
 icon): the text scrolls by itself until its last line reaches the top, then
 the next story follows. A story stays at least the story time (Settings, 12 s
-at first); the line on top of the button row shows the time left.
+at first); the line on top of the button row shows the time left. When a
+refresh brings new stories, AUTO finishes the current story and then goes on
+from the newest of them.
 
 Select on a story opens its **QR code** to read the full post on your phone.
 AUTO pauses meanwhile; Select again goes back to the story and resumes it.

@@ -102,6 +102,7 @@ story_overflow = 0     # px the text can scroll (until its last line reaches the
 story_url = None       # the story those belong to
 story_started = 0      # badge.ticks when it was shown (the headline runs from then)
 qr_resume = False      # the QR code screen was opened from AUTO, so going back resumes it
+newest_pending = None  # link of the newest story a refresh added; AUTO shows it next
 
 job = None
 saver = None           # the cache being written, a story per frame
@@ -194,7 +195,7 @@ def tz_due():
 
 
 def finish_refresh():
-    global job, last_error, last_detail, failures, next_auto, tz_checked_at
+    global job, last_error, last_detail, failures, next_auto, tz_checked_at, newest_pending
     done, job = job, None
     if done.want_tz and done.tz is not None:
         tz_checked_at = badge.ticks
@@ -216,6 +217,12 @@ def finish_refresh():
         inside = [i for i in items if i["at"] >= start]
         items = inside if len(inside) >= MIN_ITEMS else items[:MIN_ITEMS]
     items = items[:MAX_ITEMS]
+    # stories that were not there before: AUTO goes to the newest of them next
+    known = set(i["u"] for i in cache["items"])
+    fresh = [i for i in items if i["u"] not in known]
+    if known and fresh:
+        newest_pending = max(fresh, key=lambda i: i["at"])["u"]
+        print("[changelog] %d new stories; AUTO continues with the newest" % len(fresh))
     t = now()
     cache["at"] = t or 0
     cache["items"] = items
@@ -327,7 +334,8 @@ def make_qr():
 # ---- the story screen (manual, or automatic as signage) -----------------------------------
 
 def open_story(automatic):
-    global mode, auto
+    global mode, auto, newest_pending
+    newest_pending = None      # a story chosen by hand wins over the pending jump
     mode = "story"
     auto = automatic
     restart_story()
@@ -386,8 +394,20 @@ def step_story():
     story_elapsed += badge.ticks_delta
     story_offset = auto_offset()
     if story_elapsed >= story_ms():
-        selected = (selected + 1) % len(order)
+        selected = next_story()
         restart_story()
+
+
+def next_story():
+    """The story AUTO shows next: the newest new story after a refresh brought
+    some (when it is on this tab), else the one after the current story."""
+    global newest_pending
+    url, newest_pending = newest_pending, None
+    if url is not None:
+        for index, item in enumerate(order):
+            if item["u"] == url:
+                return index
+    return (selected + 1) % len(order)
 
 
 def handle_story(select):

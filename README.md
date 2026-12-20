@@ -29,7 +29,8 @@ code that opens the full post on your phone.
 - **Story and signage in one.** A story has a 25 px headline and the whole
   post in 16 px type across the full width. Up/Down scroll it; hold Up or
   Down and it runs as signage (AUTO, a play icon): the text scrolls until its
-  last line reaches the top, then the next story follows. Select shows the
+  last line reaches the top, then the next story follows. When a refresh
+  brings new stories, the next one is the newest of them. Select shows the
   story's QR code, pausing AUTO until you go back.
 - **Top stories.** Copilot model launches, changes and deprecations, then
   retirements, from today and yesterday come first. Model news is detected
