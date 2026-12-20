@@ -1,12 +1,12 @@
-# One refresh = Wi-Fi -> clock sync [-> time zone] -> feed page 1 [-> 2 -> 3].
+# One refresh = Wi-Fi -> clock sync [-> time zone] -> feed page 1 [-> 2 -> ...].
 # When NTP fails, the feed's Date header sets the clock instead.
 #
 # Adapted from torachi/badger-2026-weather-app (weather/net.py). The job
 # advances one bounded step per frame so the screen keeps drawing and the
 # buttons keep working. Each feed page (about 40 KB, roughly 6 s at the badge's
 # TLS throughput) is read in small chunks across frames and parsed as it
-# arrives. Older pages are fetched only while they are needed to cover local
-# yesterday.
+# arrives. Older pages are fetched only while they are needed to cover the
+# days chosen in Settings (7 days is about 4 pages, 25 s).
 
 import gc
 import json
@@ -22,7 +22,7 @@ PAGE_BYTES = 40000   # typical page size, for the progress bar
 # Responses are untrusted: MicroPython's requests does not verify TLS
 # certificates. Cap their size so a huge body cannot exhaust memory.
 MAX_PAGE_BYTES = 256 * 1024
-MAX_PAGES = 3
+MAX_PAGES = 12          # a safety stop: 7 days took 4 pages in December 2026
 MAX_TZ_BYTES = 4 * 1024   # a time zone answer is under 1 KB
 WIFI_TIMEOUT_MS = 30000
 

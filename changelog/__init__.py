@@ -19,7 +19,8 @@ ui.init(font.load("/system/assets/fonts/MonaSans-Medium.af"), font.nope)
 
 # ---- configuration -----------------------------------------------------------------
 
-MAX_ITEMS = 30
+MAX_ITEMS = 120                # kept in /state (7 days was 40 stories, 74 KB)
+MIN_ITEMS = 10                 # kept even when fewer are inside the chosen days
 REFRESH_EVERY_S = 30 * 60      # automatic refresh while the app stays open
 RETRY_MS = (60_000, 120_000, 300_000)
 REPEAT_DELAY_MS = 380          # up/down auto-repeat when held
@@ -34,6 +35,7 @@ DEFAULT_WATCHED = ["Copilot", "Actions"]
 TZ_STEP = 30                   # minutes
 TZ_MIN, TZ_MAX = -12 * 60, 14 * 60
 STORY_SECONDS = (8, 12, 20, 30)  # signage: time per story, at least
+DAYS = (2, 3, 7, 14)           # how many local days of stories to fetch (2 = today and yesterday)
 SCROLL_PX_S = 14               # signage: text scroll speed
 SCROLL_HOLD_MS = 2500          # signage: pause before the text scrolls and after its last line reaches the top
 
@@ -41,7 +43,7 @@ SCROLL_HOLD_MS = 2500          # signage: pause before the text scrolls and afte
 # for "auto" (UTC+9 until the first lookup).
 SETTINGS_VERSION = 2   # 2: the time zone can be "auto"
 settings = {"watched": list(DEFAULT_WATCHED), "tab": "watched", "tz": "auto", "tz_auto": 9 * 60,
-            "start": "sign", "story": 12, "v": 0}   # a file without "v" is version 1
+            "start": "sign", "story": 12, "days": 7, "v": 0}   # a file without "v" is version 1
 State.load("changelog", settings)
 if settings.get("v") != SETTINGS_VERSION:
     # version 1 stored a fixed offset only because there was no automatic one;
@@ -64,6 +66,8 @@ if settings.get("start") not in ("sign", "list"):
     settings["start"] = "sign"
 if settings.get("story") not in STORY_SECONDS:
     settings["story"] = 12
+if settings.get("days") not in DAYS:
+    settings["days"] = 7
 
 CACHE_EMPTY = {"at": 0, "items": []}
 cache = dict(CACHE_EMPTY)
@@ -158,13 +162,20 @@ def list_first(index, top, total, visible):
 
 # ---- refresh ----------------------------------------------------------------------------
 
-def need_more(items):
-    """Fetch older pages until local yesterday is covered."""
+def window_start():
+    """Unix time of the local midnight that starts the chosen days, None without a clock."""
     t = now()
-    if t is None or not items:
+    if t is None:
+        return None
+    return (news.local_day(t, offset()) - (settings["days"] - 1)) * news.DAY - offset()
+
+
+def need_more(items):
+    """Fetch older pages until the chosen days are covered."""
+    start = window_start()
+    if start is None or not items:
         return False
-    start_of_yesterday = (news.local_day(t, offset()) - 1) * news.DAY - offset()
-    return news.oldest(items) > start_of_yesterday
+    return news.oldest(items) > start
 
 
 def start_refresh(reason):
@@ -196,7 +207,12 @@ def finish_refresh():
         return
     failures = 0
     last_error = None
-    items = sorted(done.items, key=lambda i: -i["at"])[:MAX_ITEMS]
+    items = sorted(done.items, key=lambda i: -i["at"])
+    start = window_start()
+    if start is not None:
+        inside = [i for i in items if i["at"] >= start]
+        items = inside if len(inside) >= MIN_ITEMS else items[:MIN_ITEMS]
+    items = items[:MAX_ITEMS]
     t = now()
     cache["at"] = t or 0
     cache["items"] = items
@@ -390,8 +406,9 @@ def handle_input():
 # its own page. Up/Down move, Right or SELECT opens or chooses, Left goes back.
 
 MAIN = "main"
-TITLES = {MAIN: "SETTINGS", "stories": "STORIES", "labels": "WATCHED LABELS",
+TITLES = {MAIN: "SETTINGS", "stories": "STORIES", "labels": "WATCHED LABELS", "days": "FETCH",
           "start": "START SCREEN", "story": "STORY TIME", "tz": "TIME ZONE"}
+MAIN_KEYS = ("refresh", "stories", "labels", "days", "start", "story", "tz")
 
 
 def tz_name():
@@ -411,6 +428,8 @@ def choices(page):
     """(value, label) pairs on a choice page."""
     if page == "stories":
         return (("watched", "Watched labels"), ("all", "All stories"))
+    if page == "days":
+        return tuple((n, "Today and yesterday" if n == 2 else "Last %d days" % n) for n in DAYS)
     if page == "start":
         return (("sign", "Signage (story in AUTO)"), ("list", "Story list"))
     if page == "story":
@@ -425,7 +444,7 @@ def choices(page):
     return ()
 
 
-SETTING = {"stories": "tab", "start": "start", "story": "story", "tz": "tz"}
+SETTING = {"stories": "tab", "days": "days", "start": "start", "story": "story", "tz": "tz"}
 
 
 def build_menu():
@@ -438,11 +457,12 @@ def build_menu():
             ("Refresh now", "Updating" if job else None, "action"),
             ("Stories", "Watched" if settings["tab"] == "watched" else "All", "sub"),
             ("Watched labels", "%d of %d" % (watched, len(labels)), "sub"),
+            ("Fetch", "%d days" % settings["days"], "sub"),
             ("Start screen", "Signage" if settings["start"] == "sign" else "List", "sub"),
             ("Story time", "%d s" % settings["story"], "sub"),
             ("Time zone", tz_name(), "sub"),
         ]
-        menu_keys = ["refresh", "stories", "labels", "start", "story", "tz"]
+        menu_keys = list(MAIN_KEYS)
     elif menu_page == "labels":
         labels = known_labels()
         menu_rows = [(label, label in settings["watched"], "check") for label in labels]
@@ -508,7 +528,10 @@ def handle_menu(select):
             else:
                 settings["watched"].append(key)
         elif kind == "radio":
+            changed = settings[SETTING[menu_page]] != key
             settings[SETTING[menu_page]] = key
+            if menu_page == "days" and changed and job is None:
+                start_refresh("days")         # fetch (or trim to) the new range now
             if menu_page == "tz" and key == "auto":
                 tz_checked_at = None          # look it up again on the next refresh
                 if job is None:
@@ -521,7 +544,7 @@ def handle_menu(select):
 
 
 def menu_keys_main_index(page):
-    return ("refresh", "stories", "labels", "start", "story", "tz").index(page)
+    return MAIN_KEYS.index(page)
 
 
 # ---- screenshot ---------------------------------------------------------------------------

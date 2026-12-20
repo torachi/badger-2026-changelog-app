@@ -39,7 +39,8 @@ A screenshot goes to `/changelog_screen.raw`; its path shows for 5 seconds.
 
 Settings: **Refresh now** fetches the feed. Each of the others opens a page
 of choices: **Stories** (the Watched labels, or All), **Watched labels** (tick
-the ones to follow), **Start screen** (signage or the story list),
+the ones to follow), **Fetch** (today and yesterday, or the last 3, 7 or 14
+days; 7 at first), **Start screen** (signage or the story list),
 **Story time** (the shortest time per story in AUTO: 8, 12, 20 or 30 s) and
 **Time zone** (Auto, found from the badge's public IP address every 6 hours,
 or a fixed UTC offset).
@@ -57,6 +58,8 @@ or a fixed UTC offset).
 - **Offline.** The last stories are kept in `/state/changelog_cache.json`.
 
 The app fetches the feed at launch and every 30 minutes while it stays open
-(about 40 KB a page, read between frames). Older pages are fetched only when
-needed to cover yesterday. Text is shown in English; characters the badge fonts
+(10 stories and about 40 KB a page, read between frames). It reads older
+pages until the Fetch days are covered: 7 days was 4 pages (40 stories, about
+25 s) in December 2026. At most 12 pages and 120 stories are read; at least
+the newest 10 stories are kept. Text is shown in English; characters the badge fonts
 cannot draw are replaced.

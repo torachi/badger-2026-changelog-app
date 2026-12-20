@@ -37,6 +37,9 @@ code that opens the full post on your phone.
   (Retired) pills from the feed's changelog type, MODEL for model news, and the
   product label (Copilot, Actions, ...).
 - **Watched or All.** Tick the labels you follow in Settings.
+- **The last 7 days** of stories by default (2, 3, 7 or 14 days in
+  Settings). The feed has 10 stories a page, so the app reads older pages
+  until the days are covered: 7 days was 4 pages, about 25 s on the badge.
 - **Yesterday's digest** in the footer: new, improved and retired counts and
   model news for local yesterday.
 - **Readable posts.** Lists are kept, and each table row becomes a card, so a
