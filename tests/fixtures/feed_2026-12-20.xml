@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/">
+<channel>
+<title>GitHub Changelog</title>
+<atom:link href="https://blog.github.com/changelog/feed/" rel="self" type="application/rss+xml" />
+<link>https://blog.github.com/changelog/</link>
+<description>Updates, ideas, and inspiration from GitHub to help developers build and design software.</description>
+<lastBuildDate>Fri, 18 Dec 2026 19:18:01 +0000</lastBuildDate>
+<language>en-US</language>
+<sy:updatePeriod>hourly</sy:updatePeriod>
+<sy:updateFrequency>1</sy:updateFrequency>
+<item>
+<title>GitHub Copilot models deprecated on December 18, 2026</title>
+<link>https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/</link>
+<pubDate>Fri, 18 Dec 2026 19:18:01 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Retired]]></category>
+<category domain="changelog-label"><![CDATA[Copilot]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026</guid>
+<description><![CDATA[<p>As of today, December 18, 2026, we have deprecated the following models across all GitHub Copilot experiences (including Copilot Chat, inline edits, ask and agent modes, and code completions).</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/">GitHub Copilot models deprecated on December 18, 2026</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>As of today, December 18, 2026, we have deprecated the following models across all GitHub Copilot experiences (including Copilot Chat, inline edits, ask and agent modes, and code completions).</p>
+<p>These deprecations were announced on <a href="https://blog.github.com/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/">November 13, 2026</a> and <a href="https://blog.github.com/changelog/2026-11-17-upcoming-deprecation-of-mai-code-1-1-flash-in-december/">November 17, 2026</a>, and Kimi K3's date was <a href="https://blog.github.com/changelog/2026-12-15-github-copilot-models-deprecated-on-december-14-2026/">later moved to December 18</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" data-scroll-label="Table"><table><thead><tr><th scope="col">Model</th><th scope="col">Deprecation date</th><th scope="col">Suggested alternative</th></tr></thead><tbody><tr><td>Kimi K3</td><td>2026-12-18</td><td>Kimi K3.1 Pro</td></tr><tr><td>MAI-Code-1.1-Flash</td><td>2026-12-18</td><td>MAI Code 2 Flash</td></tr></tbody></table></div>
+<p>Please update your workflows and integrations to use supported models. Copilot Business and Copilot Enterprise administrators may need to enable access to alternative models through their model policies in Copilot settings. As an administrator, you can verify availability by checking your individual Copilot settings and confirming that the policy is enabled for the specific model. Once enabled, you’ll see the model in the Copilot Chat model selector in VS Code and on github.com. No action is required to remove the deprecated models.</p>
+<p>GitHub Enterprise customers with questions or concerns are encouraged to reach out to their account manager for further assistance.</p>
+<h3 id="share-your-feedback" tabindex="-1"><span id="h-share-your-feedback"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/#share-your-feedback">Share your feedback<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>To learn more about the models available in Copilot, see <a href="https://docs.github.com/copilot/reference/ai-models/supported-models?utm_source=model-release-announcement&#x26;utm_medium=changelog&#x26;utm_campaign=newmodels">our documentation on models</a> and get started with Copilot today.</p>
+<p>Join the <a href="https://github.com/orgs/community/discussions/categories/copilot-conversations?utm_source=model-release-announcement&#x26;utm_medium=changelog&#x26;utm_campaign=newmodels">GitHub Community</a> to share your feedback.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/">GitHub Copilot models deprecated on December 18, 2026</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>GitHub Apps now trust Actions workflows as credentials</title>
+<link>https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/</link>
+<pubDate>Fri, 18 Dec 2026 19:13:01 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Release]]></category>
+<category domain="changelog-label"><![CDATA[Actions]]></category>
+<category domain="changelog-label"><![CDATA[Ecosystem and Accessibility]]></category>
+<category domain="changelog-label"><![CDATA[Application Security]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials</guid>
+<description><![CDATA[<p>As part of our continued efforts to strengthen GitHub Actions security, GitHub Apps introduced workload federation support for GitHub Actions workflows, now in public preview. A trusted workflow can…</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/">GitHub Apps now trust Actions workflows as credentials</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>As part of our continued efforts to strengthen GitHub Actions security, GitHub Apps introduced workload federation support for GitHub Actions workflows, now in public preview. A trusted workflow can use its OpenID Connect (OIDC) token as a federated credential to authenticate as an app, reducing the need to store and rotate static GitHub credentials in Actions secrets.</p>
+<p>Previously, if your workflows used a GitHub App to access organization resources or other repositories, you had to store and rotate the app's private key. With federated credentials, a workflow's OpenID Connect (OIDC) token is exchanged at runtime to obtain an installation access token without the overhead of secret management around GitHub App private keys.</p>
+<h3 id="get-started" tabindex="-1"><span id="h-get-started"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/#get-started">Get started<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<ol>
+<li>Ask an organization owner or app manager to create a workload federation policy on your GitHub App that has access to the resources your workflow needs. Policy configuration needs to include the repository, workflow file, branch, and event types of your trusted action workflow.</li>
+<li>Update your workflow to use <code>actions/create-github-app-token</code> v3.5.0 or later. Provide the app’s <code>client-id</code>, omit the <code>private-key</code> input, and grant <code>id-token: write</code> alongside any other permissions the job requires.</li>
+<li>When a workflow run matches the policy, the action exchanges its OpenID Connect (OIDC) token for a short-lived installation access token. Use the action’s <code>token</code> output in subsequent steps. The token’s access is limited to the permissions and repositories granted to the app installation.</li>
+<li>Define up to 10 policies for each GitHub App. Each policy trusts just one workflow file in one repository, running on one branch. To trust more workflows or branches, you'll need to create a policy for each one.</li>
+<li>After migrating every workflow that uses the key, remove the static secret from Actions secrets.</li>
+</ol>
+<p><img src="https://blog.github.com/media/changelog/github-apps-now-trust-actions-workflows-as-credentials/workload-federation-policy.png" alt="New workload federation policy form with fields for the repository, workflow file, branch, trigger events, audience, and additional claims."></p>
+<p>This preview supports private GitHub Apps installable only on their owning organization, and workflows in that same organization. GitHub Actions is the first supported issuer, with more flexible policy configurations and trusted issuers planned for upcoming releases.</p>
+<p>Learn more about <a href="https://docs.github.com/apps/creating-github-apps/registering-a-github-app/creating-a-workload-federation-policy-for-a-github-app">configuring workload federation for GitHub Apps</a> and <a href="https://docs.github.com/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps">Security hardening your Actions workflows using workload federation support in GitHub Apps</a>.</p>
+<p>Share your feedback on the public preview in the <a href="https://github.com/orgs/community/discussions/215931">GitHub Community discussion</a>.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/">GitHub Apps now trust Actions workflows as credentials</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Gemini Helium in GitHub Copilot</title>
+<link>https://blog.github.com/changelog/2026-12-18-gemini-helium-in-github-copilot/</link>
+<pubDate>Fri, 18 Dec 2026 18:58:43 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Release]]></category>
+<category domain="changelog-label"><![CDATA[Copilot]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-18-gemini-helium-in-github-copilot</guid>
+<description><![CDATA[<p>Google's Gemini Helium is now generally available in GitHub Copilot. Its intended use includes agentic coding, working through a task using a sequence of tool calls. Try it for tool-assisted, multist…</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-gemini-helium-in-github-copilot/">Gemini Helium in GitHub Copilot</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>Google's Gemini Helium is now generally available in GitHub Copilot. Its intended use includes agentic coding, working through a task using a sequence of tool calls. Try it for tool-assisted, multistep development workflows in the Copilot app, CLI, and Visual Studio Code.</p>
+<p>This model is billed at provider list pricing under usage-based billing. See <a href="https://docs.github.com/copilot/reference/copilot-billing/models-and-pricing">Models and pricing for GitHub Copilot</a> for details.</p>
+<h2 id="availability-in-github-copilot" tabindex="-1"><span id="h-availability-in-github-copilot"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-18-gemini-helium-in-github-copilot/#availability-in-github-copilot">Availability in GitHub Copilot<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Gemini Helium is available on Copilot Pro, Copilot Pro+, Copilot Max, Copilot Business, and Copilot Enterprise plans with usage-based billing. Annual subscriptions that still use premium requests don't include this model.</p>
+<p>You can select Gemini Helium in the model picker in:</p>
+<ul>
+<li>Visual Studio Code</li>
+<li>Visual Studio</li>
+<li>Copilot CLI</li>
+<li>Copilot cloud agent</li>
+<li>GitHub Copilot app</li>
+<li>github.com</li>
+<li>GitHub Mobile on iOS and Android</li>
+<li>JetBrains IDEs</li>
+<li>Xcode</li>
+<li>Eclipse</li>
+<li>Copilot SDK</li>
+</ul>
+<p>Rollout will be gradual. Check back soon if you don't see it yet.</p>
+<h2 id="enabling-access" tabindex="-1"><span id="h-enabling-access"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-18-gemini-helium-in-github-copilot/#enabling-access">Enabling access<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Copilot Business and Copilot Enterprise administrators can manage access to Gemini Helium through <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-organization/manage-policies">Copilot policy settings</a>. Under default model enablement, new models are automatically enabled unless an administrator has turned off the global default or explicitly disables this model.</p>
+<p>Tell us how Gemini Helium works for you in <a href="https://github.com/orgs/community/discussions/categories/copilot-conversations">GitHub Community's Copilot discussions</a>. For the full list of models, see <a href="https://docs.github.com/copilot/reference/ai-models/supported-models">Supported AI models in GitHub Copilot</a>.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-gemini-helium-in-github-copilot/">Gemini Helium in GitHub Copilot</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>AI Scan adds alerts for weak and classical cryptography</title>
+<link>https://blog.github.com/changelog/2026-12-18-ai-scan-support-for-cryptographic-strength-and-pqc-migration-alerts-public-previ/</link>
+<pubDate>Fri, 18 Dec 2026 13:37:18 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Improvement]]></category>
+<category domain="changelog-label"><![CDATA[Application Security]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-18-ai-scan-support-for-cryptographic-strength-and-pqc-migration-alerts-public-previ</guid>
+<description><![CDATA[<p>You can now use AI Scan for repositories in GitHub code scanning to spot weak cryptography and prepare for a move to post-quantum cryptography (PQC).</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-ai-scan-support-for-cryptographic-strength-and-pqc-migration-alerts-public-previ/">AI Scan adds alerts for weak and classical cryptography</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>You can now use AI Scan for repositories in GitHub code scanning to spot weak cryptography and prepare for a move to post-quantum cryptography (PQC).</p>
+<p>When reviewing cryptography across repositories, searching for algorithm names shows where they appear, but not whether they are used to secure a connection, verify a signature, or run a test.</p>
+<p>AI Scan flags selected uses of:</p>
+<ul>
+<li><strong>Weak cryptography</strong> that you may need to replace or configure more securely.</li>
+<li><strong>Classical cryptography</strong> that may need review as you plan your PQC migration, even if it is not considered weak today.</li>
+</ul>
+<p>Each alert points to the relevant code or configuration, explains why AI Scan flagged it, and recommends what to investigate or change. Review the findings in your repository code scanning alerts to prioritize fixes and migration work. The alerts are a starting point, not a complete cryptographic inventory or a compliance assessment.</p>
+<p>These detections are in public preview on GitHub.com and are enabled by default for repositories that use AI Scan. AI Scan is available for public repositories and for private or internal organization repositories with GitHub Code Security or GitHub Advanced Security. It is not available on GitHub Enterprise Server. A GitHub Copilot license is not required, but each scan uses Code Security AI credits and GitHub Actions minutes.</p>
+<p>For setup, availability, and billing details, see the <a href="https://docs.github.com/code-security/concepts/code-scanning/ai-scan-for-repositories">AI Scan documentation</a>.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-ai-scan-support-for-cryptographic-strength-and-pqc-migration-alerts-public-previ/">AI Scan adds alerts for weak and classical cryptography</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Separate policy for Copilot in GitHub Mobile</title>
+<link>https://blog.github.com/changelog/2026-12-18-standalone-policy-for-copilot-in-github-mobile-ga/</link>
+<pubDate>Fri, 18 Dec 2026 13:32:36 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Improvement]]></category>
+<category domain="changelog-label"><![CDATA[Copilot]]></category>
+<category domain="changelog-label"><![CDATA[Platform Governance]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-18-standalone-policy-for-copilot-in-github-mobile-ga</guid>
+<description><![CDATA[<p>You can now control whether your teams can use GitHub Copilot in GitHub Mobile from an enterprise setting. The policy is generally available.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-standalone-policy-for-copilot-in-github-mobile-ga/">Separate policy for Copilot in GitHub Mobile</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>You can now control whether your teams can use GitHub Copilot in GitHub Mobile from an enterprise setting. The policy is generally available.</p>
+<p>Previously, the <strong>Copilot in the cloud</strong> policy governed access on GitHub.com and in GitHub Mobile together. The mobile setting now sits under that broader policy, so you can turn off Copilot in the mobile app while keeping it available on GitHub.com. As a sub-policy of Copilot in the cloud, this setting inherits the value of its parent until toggled off.</p>
+<p>If you manage Copilot Business or Copilot Enterprise, review the mobile setting in your enterprise's <strong>AI controls</strong>. Follow the <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/manage-copilot-in-the-cloud#managing-the-copilot-in-the-cloud-policy">steps to find the Copilot in the cloud policy</a>.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-18-standalone-policy-for-copilot-in-github-mobile-ga/">Separate policy for Copilot in GitHub Mobile</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Corrected VS Code agent counts in Copilot usage metrics</title>
+<link>https://blog.github.com/changelog/2026-12-17-corrected-vs-code-agent-counts-in-copilot-usage-metrics/</link>
+<pubDate>Fri, 18 Dec 2026 00:58:37 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Improvement]]></category>
+<category domain="changelog-label"><![CDATA[Copilot]]></category>
+<category domain="changelog-label"><![CDATA[Enterprise Management Tools]]></category>
+<category domain="changelog-label"><![CDATA[Account Management]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-17-corrected-vs-code-agent-counts-in-copilot-usage-metrics</guid>
+<description><![CDATA[<p>We fixed a bug in Copilot usage metrics that counted Copilot agent activity in Visual Studio Code twice. Your developers' actual Copilot usage hasn't changed. Only how it's counted has.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-corrected-vs-code-agent-counts-in-copilot-usage-metrics/">Corrected VS Code agent counts in Copilot usage metrics</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>We fixed a bug in Copilot usage metrics that counted Copilot agent activity in Visual Studio Code twice. Your developers' actual Copilot usage hasn't changed. Only how it's counted has.</p>
+<h3 id="what-youll-see" tabindex="-1"><span id="h-what-you-ll-see"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-corrected-vs-code-agent-counts-in-copilot-usage-metrics/#what-youll-see">What you'll see<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>Before the fix, each VS Code agent edit was counted twice: once under the <code>agent_edit</code> feature and again under <code>chat_panel_agent_mode</code>. Some edits were also counted as prompts. Starting with reports for December 11, 2026, each edit counts once, under <code>agent_edit</code>.</p>
+<p>For VS Code, you'll see these changes:</p>
+<ul>
+<li>Under <strong><code>chat_panel_agent_mode</code></strong> in feature breakdowns, such as <code>totals_by_feature</code>:
+<ul>
+<li><code>loc_added_sum</code> and <code>loc_deleted_sum</code> will go down, because the duplicate lines are gone.</li>
+<li><code>user_initiated_interaction_count</code> will go down, because edits no longer count as prompts.</li>
+</ul>
+</li>
+<li>Under <strong><code>agent_edit</code></strong> in feature breakdowns, <code>loc_added_sum</code> and <code>loc_deleted_sum</code> will stay about the same.</li>
+<li>The overall totals for <code>loc_added_sum</code>, <code>loc_deleted_sum</code>, and <code>user_initiated_interaction_count</code> will go down.</li>
+</ul>
+<h3 id="why-it-happened" tabindex="-1"><span id="h-why-it-happened"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-corrected-vs-code-agent-counts-in-copilot-usage-metrics/#why-it-happened">Why it happened<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>In mid-September 2026, Visual Studio Code moved agent mode to the Copilot SDK. After that, VS Code reported each agent edit through both the SDK and its existing edit telemetry, and usage metrics counted both. We now count VS Code agent edits from the SDK only, the same way we count JetBrains IDEs and Visual Studio.</p>
+<h3 id="important-notes" tabindex="-1"><span id="h-important-notes"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-corrected-vs-code-agent-counts-in-copilot-usage-metrics/#important-notes">Important notes<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<ul>
+<li>The scope includes enterprise, organization, and user reports, for both 1-day and 28-day reports.</li>
+<li><strong>Earlier days aren't corrected.</strong> Reports from around mid-September 2026 through December 10, 2026 still include the double count. Until those days age out, 28-day reports and weekly and monthly totals will mix earlier and corrected counts.</li>
+<li><strong>Billing isn't affected.</strong> This only changed how usage metrics are counted.</li>
+<li>Enterprise owners, enterprise billing managers, organization owners, and anyone with a custom role that grants the <code>View Enterprise Copilot Metrics</code> or <code>View Organization Copilot Metrics</code> permission can access these reports. The Copilot usage metrics policy must be enabled.</li>
+</ul>
+<p>For field definitions, see the <a href="https://docs.github.com/copilot/reference/copilot-usage-metrics/metrics-api-fields">Copilot usage metrics API and export fields reference</a>.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-corrected-vs-code-agent-counts-in-copilot-usage-metrics/">Corrected VS Code agent counts in Copilot usage metrics</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>GitHub Copilot app versions now available in the usage metrics API</title>
+<link>https://blog.github.com/changelog/2026-12-17-copilot-app-versions-now-available-in-the-usage-metrics-api-ga/</link>
+<pubDate>Fri, 18 Dec 2026 00:46:43 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Improvement]]></category>
+<category domain="changelog-label"><![CDATA[Copilot]]></category>
+<category domain="changelog-label"><![CDATA[Enterprise Management Tools]]></category>
+<category domain="changelog-label"><![CDATA[Account Management]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-17-copilot-app-versions-now-available-in-the-usage-metrics-api-ga</guid>
+<description><![CDATA[<p>You can now see the latest Copilot app version recorded for each user in per-user Copilot usage metrics reports.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-copilot-app-versions-now-available-in-the-usage-metrics-api-ga/">GitHub Copilot app versions now available in the usage metrics API</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>You can now see the latest Copilot app version recorded for each user in per-user Copilot usage metrics reports.</p>
+<h3 id="whats-new" tabindex="-1"><span id="h-what-s-new"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-copilot-app-versions-now-available-in-the-usage-metrics-api-ga/#whats-new">What's new<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<ul>
+<li><strong><code>totals_by_copilot_app.last_known_app_version</code></strong>: The most recent Copilot app version seen for the user that day, with <code>app_version</code> and a <code>sampled_at</code> UTC timestamp.</li>
+</ul>
+<h3 id="why-this-matters" tabindex="-1"><span id="h-why-this-matters"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-copilot-app-versions-now-available-in-the-usage-metrics-api-ga/#why-this-matters">Why this matters<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>Use it to track app rollouts, find users on older versions, and check versions when troubleshooting.</p>
+<h3 id="important-notes" tabindex="-1"><span id="h-important-notes"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-copilot-app-versions-now-available-in-the-usage-metrics-api-ga/#important-notes">Important notes<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<ul>
+<li><strong>Scope:</strong> Enterprise and organization per-user 1-day reports, as well as the daily records in 28-day per-user reports. Aggregate reports don't include it.</li>
+<li><strong>Missing versions:</strong> The field is null or omitted when no app version was seen for the user that day. There is no backfill.</li>
+<li><strong>Access:</strong> Available to enterprise owners, enterprise billing managers, organization owners and users with a custom organization or enterprise role that grants <code>View Copilot Metrics</code>. The Copilot usage metrics policy must be enabled.</li>
+</ul>
+<p>Visit the <a href="https://docs.github.com/rest/copilot/copilot-usage-metrics">Copilot usage metrics API documentation</a> to get started.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-copilot-app-versions-now-available-in-the-usage-metrics-api-ga/">GitHub Copilot app versions now available in the usage metrics API</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>List GitHub Code Quality findings with the GitHub MCP server</title>
+<link>https://blog.github.com/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server/</link>
+<pubDate>Thu, 17 Dec 2026 21:38:38 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Improvement]]></category>
+<category domain="changelog-label"><![CDATA[Application Security]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server</guid>
+<description><![CDATA[<p>The GitHub MCP server now includes a list_code_quality_findings tool, so your AI agents can find and triage GitHub Code Quality findings in a repository without you looking up finding numbers first.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server/">List GitHub Code Quality findings with the GitHub MCP server</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>The GitHub MCP server now includes a <code>list_code_quality_findings</code> tool, so your AI agents can find and triage GitHub Code Quality findings in a repository without you looking up finding numbers first.</p>
+<p>With the new tool, agents can:</p>
+<ul>
+<li>List a repository's open or dismissed code quality findings.</li>
+<li>Sort findings from newest or oldest and page through the results.</li>
+<li>Pass a finding to the existing <code>get_code_quality_finding</code> tool for more detail, then work on a fix.</li>
+</ul>
+<p>For example, you can ask your agent, "What open code quality findings are there in this repository?" or "Show me the 10 most recent code quality findings and fix the first one."</p>
+<p>To use the tool, enable the <code>code_quality</code> toolset in your GitHub MCP server configuration. You also need GitHub Code Quality enabled for your repository and access to view its findings.</p>
+<p>GitHub Code Quality is available on GitHub Team and GitHub Enterprise Cloud, but not on GitHub Enterprise Server. Learn more about <a href="https://github.com/github/github-mcp-server#tools">the <code>code_quality</code> toolset</a> and <a href="https://docs.github.com/code-security/concepts/code-quality/code-quality">GitHub Code Quality</a>.</p>
+<p><img src="https://blog.github.com/media/changelog/list-github-code-quality-findings-with-the-github-mcp-server/image-1.jpg" alt="social"></p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server/">List GitHub Code Quality findings with the GitHub MCP server</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Rerun checks and manage reviews from pull request Overview</title>
+<link>https://blog.github.com/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview/</link>
+<pubDate>Thu, 17 Dec 2026 20:17:50 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Improvement]]></category>
+<category domain="changelog-label"><![CDATA[Collaboration Tools]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview</guid>
+<description><![CDATA[<p>You can now rerun failed checks and manage reviews more easily from the new pull request Overview page.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview/">Rerun checks and manage reviews from pull request Overview</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>You can now rerun failed checks and manage reviews more easily from the new <a href="https://blog.github.com/changelog/2026-11-05-new-pull-request-overview-page-in-public-preview/">pull request Overview page</a>.</p>
+<h2 id="-rerun-failed-checks-from-the-overview" tabindex="-1"><span id="h-rerun-failed-checks-from-the-overview"></span><span id="%f0%9f%94%84-rerun-failed-checks-from-the-overview"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview/#-rerun-failed-checks-from-the-overview">🔄 Rerun failed checks from the overview<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>You can now retry a failed GitHub Actions check without opening its details page. On Overview, expand <strong>Checks</strong>, open the menu next to the failed check, and select <strong>Re-run job</strong>. The option is available for eligible jobs if you have write access to the repository.</p>
+<p><img src="https://blog.github.com/media/changelog/pull-request-overview-page-improvements-public-preview/changelog-rerun-checks.png" alt="The expanded Checks list shows Re-run job in the menu for the failed lint check."></p>
+<h2 id="-dismiss-reviews-directly-from-the-review-card" tabindex="-1"><span id="h-dismiss-reviews-directly-from-the-review-card"></span><span id="%f0%9f%92%ac-dismiss-reviews-directly-from-the-review-card"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview/#-dismiss-reviews-directly-from-the-review-card">💬 Dismiss reviews directly from the review card<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>If you have permission to dismiss a review, you can now do it from the review card in <strong>Comments</strong> without opening the merge box. Open the <strong>More actions</strong> menu (<strong>…</strong>) at the top right of the card, select <strong>Dismiss review</strong>, and enter a reason. The reason appears on the dismissed review.</p>
+<p><img src="https://blog.github.com/media/changelog/pull-request-overview-page-improvements-public-preview/changelog-dismiss-review.png" alt="The menu on an active review shows Dismiss review. A separate dismissed review shows the reason for its dismissal."></p>
+<h2 id="-fixes-and-restored-behavior" tabindex="-1"><span id="h-fixes-and-restored-behavior"></span><span id="%f0%9f%94%a7-fixes-and-restored-behavior"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview/#-fixes-and-restored-behavior">🔧 Fixes and restored behavior<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<ol>
+<li><strong>See what changed in the description:</strong> select <strong>Edited</strong> on the pull request description to see earlier versions. The last-edited time is accurate again.</li>
+<li><strong>Give feedback on a Copilot review:</strong> use thumbs up or thumbs down on the review summary to tell us whether the review was helpful.</li>
+<li><strong>Restore a branch from Activity:</strong> the deletion entry shows which branch was deleted. Select <strong>Restore</strong> on that entry if the option is available.</li>
+<li><strong>Reviewer suggestions no longer shift the list:</strong> the <strong>Reviewers</strong> list waits for suggestions to load before showing names, so a late suggestion like Copilot won't move a teammate's name just as you click it.</li>
+</ol>
+<p><img src="https://blog.github.com/media/changelog/pull-request-overview-page-improvements-public-preview/changelog-fixes.png" alt="Numbered callouts show the description edit history, thumbs up and down on a Copilot review, and the Restore link for a deleted branch in Activity."></p>
+<h2 id="-try-the-new-overview-page-and-give-feedback" tabindex="-1"><span id="h-try-the-new-overview-page-and-give-feedback"></span><span id="%e2%9c%a8-try-the-new-overview-page-and-give-feedback"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview/#-try-the-new-overview-page-and-give-feedback">✨ Try the new Overview page and give feedback<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>The Overview page is available in public preview on GitHub Free, Team, and Enterprise plans. To join, select the <strong>✨ Try the Overview page</strong> button in the header. You can use the same menu to return to the classic Overview page during the preview.</p>
+<p>Share feedback and report issues in <a href="https://github.com/orgs/community/discussions/212186">the Overview preview feedback discussion</a>.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview/">Rerun checks and manage reviews from pull request Overview</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Customize GitHub Copilot in the cloud with dotfiles</title>
+<link>https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/</link>
+<pubDate>Thu, 17 Dec 2026 17:45:23 +0000</pubDate>
+<category domain="changelog-type"><![CDATA[Release]]></category>
+<category domain="changelog-label"><![CDATA[Copilot]]></category>
+<guid isPermaLink="false">https://github.blog/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles</guid>
+<description><![CDATA[<p>You can now bring your personal skills, custom agents, and custom instructions into Copilot in the cloud by pushing them to your dotfiles repository. Your customizations follow you across cloud sessi…</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/">Customize GitHub Copilot in the cloud with dotfiles</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>You can now bring your personal skills, custom agents, and custom instructions into Copilot in the cloud by pushing them to your dotfiles repository. Your customizations follow you across cloud sessions, no matter which client you use to start them, including github.com and GitHub Mobile.</p>
+<p>Previously, customizations saved in your <code>~/.copilot</code> directory were only available locally. Skills and agents defined in a repository were available in cloud sessions for that repository, but weren’t personal to you or available across your projects.</p>
+<p>With dotfiles:</p>
+<ul>
+<li>Copilot in the cloud reads a <code>.copilot</code> directory from your dotfiles repository, the same repository you may already use for Codespaces dotfiles.</li>
+<li>Personal skills, custom agents, and custom instructions follow the same folder structure as your local <code>.copilot</code> directory.</li>
+<li>Your personal skills and custom agents appear in the <strong>Installed</strong> tab on the <a href="https://github.com/copilot/customize?tab=installed">Customize page</a>. Custom agents also appear in the agent picker when you start a cloud session from github.com.</li>
+</ul>
+<h3 id="to-get-started" tabindex="-1"><span id="h-to-get-started"></span><a class="heading-link" href="https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/#to-get-started">To get started<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<ol>
+<li>Create a personal repository for your dotfiles, or use one you already have. For help setting it up, copy the prompt in <a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/personalize-cloud-sessions#enabling-dotfiles-for-your-cloud-sessions">Personalizing your cloud sessions</a> and run it in a local Copilot session.</li>
+<li>Go to <a href="https://github.com/settings/copilot/coding_agent">Copilot in the cloud settings</a>, select your dotfiles repository, and enable <strong>Sync your customizations to the cloud</strong>.</li>
+<li>View your synced customizations on the <a href="https://github.com/copilot/customize">Customize page</a>.</li>
+</ol>
+<p>This is available now on github.com and GitHub Enterprise Cloud, and will be supported in GitHub Enterprise Server 3.25.</p>
+<p>The post <a href="https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/">Customize GitHub Copilot in the cloud with dotfiles</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+</channel>
+</rss>
