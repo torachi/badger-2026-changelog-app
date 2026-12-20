@@ -13,6 +13,8 @@ Read the latest GitHub Changelog posts, or run them as a self-scrolling news sig
 ## Using it
 
 There are three screens: the **story list**, a **story** and the **settings**.
+The bottom row of every screen shows what the buttons do; the header shows the
+refresh status, or else the date and time.
 Only Up, Down, Left, Right and Select are used; the Back and Menu touch pads
 are not.
 
@@ -20,7 +22,7 @@ A story shows its headline, the whole post and a QR code that opens it on your
 phone. Read it by hand, or hold Up or Down to run it as **signage**: the text
 scrolls by itself until its last line reaches the top, then the next story
 follows. A story stays at least the story time (Settings, 12 s at first). The
-bar above the footer shows the time left; the footer says AUTO.
+line on top of the button row shows the time left, and the row says AUTO.
 
 | Button | Story list | Story | Settings |
 | --- | --- | --- | --- |
@@ -51,7 +53,7 @@ or a fixed UTC offset).
 - **Labels.** Every story shows its type (NEW, IMPROVED, RETIRED) and, for
   Copilot model news, MODEL. **Watched** shows stories with the labels ticked
   in Settings (Copilot and Actions at first); **All** shows everything.
-- **Yesterday.** The footer counts yesterday's new, improved and retired posts
+- **Yesterday.** Beside the tabs: yesterday's new, retired, model and improved posts
   in your time zone (Settings, UTC+9 at first).
 - **Tables** in a post, such as the models in a deprecation notice, become
   one card per row.

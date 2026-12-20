@@ -27,14 +27,15 @@ KINDS = {
 MODEL = ("MODEL", color.rgb(137, 87, 229), color.rgb(163, 113, 247))
 
 HEADER_H = 26
-TABS_H = 22
-FOOTER_H = 18
+TABS_H = 24
+NAV_H = 22          # the bottom row of every screen: what the buttons do
 LIST_TOP = HEADER_H + TABS_H
-LIST_BOTTOM = H - FOOTER_H
-# Sizes are for reading at arm's length (about 40 cm).
-ROW_H = 72
-HEADLINE = 17       # MonaSans size for list headlines
-HEADLINE_LH = 20
+LIST_BOTTOM = H - NAV_H
+# Sizes are for reading at arm's length (about 40 cm). Every text is MonaSans.
+ROW_H = 85          # two stories fill the list
+HEADLINE = 18       # list headlines
+HEADLINE_LH = 22
+SMALL = 12          # tabs, counts, dates, settings values and the button row
 META = 13           # labels and ages next to the pills
 TITLE = 20          # article title
 TITLE_LH = 24
@@ -64,9 +65,8 @@ _wraps = {}
 _title_widths = {}
 
 
-def init(sans, small):
+def init(sans):
     _fonts["sans"] = sans
-    _fonts["small"] = small
 
 
 # ---- primitives ------------------------------------------------------------------
@@ -86,17 +86,11 @@ def sans_width(text, size):
 
 
 def small(text, x, y, pen, align="left"):
-    screen.font = _fonts["small"]
-    screen.pen = pen
-    if align != "left":
-        width, _ = screen.measure_text(text)
-        x = x - width if align == "right" else x - width / 2
-    screen.text(text, x, y)
+    sans(text, x, y, SMALL, pen, align)
 
 
 def small_width(text):
-    screen.font = _fonts["small"]
-    return screen.measure_text(text)[0]
+    return sans_width(text, SMALL)
 
 
 def box(x, y, w, h, pen, radius=4):
@@ -123,14 +117,6 @@ def fit(text, size, width):
     if sans_width(text, size) <= width:
         return text
     while len(text) > 1 and sans_width(text + "...", size) > width:
-        text = text[:-1]
-    return text.rstrip() + "..."
-
-
-def fit_small(text, width):
-    if small_width(text) <= width:
-        return text
-    while len(text) > 1 and small_width(text + "...") > width:
         text = text[:-1]
     return text.rstrip() + "..."
 
@@ -214,82 +200,79 @@ def pills(item, x, y, size=PILL):
 
 # ---- shared chrome -----------------------------------------------------------------
 
-def _mark(x, y):
-    """A small octocat-like mark: a white disc with a dark face."""
-    screen.pen = WHITE
-    screen.shape(shape.circle(x + 8, y + 8, 8))
-    screen.pen = BG
-    screen.shape(shape.circle(x + 8, y + 9, 4.5))
-    screen.shape(shape.rectangle(x + 6, y + 12, 4, 4))
-
-
 def header(view):
+    """"GitHub Changelog", then the refresh status, or else the date and time."""
     rect_fill(0, 0, W, HEADER_H, PANEL)
-    _mark(PAD, 5)
-    sans("Changelog", PAD + 22, 5, 15, TEXT)
-    if view.get("date"):
-        small(view["date"], W - PAD, 10, MUTED, "right")
+    sans("GitHub", PAD, 5, 15, TEXT)
+    sans("Changelog", PAD + sans_width("GitHub ", 15), 5, 15, MUTED)
+    status = view.get("status")
+    if status and status.get("busy"):
+        progress = status.get("progress")
+        text = status["text"] + ("  %d%%" % int(progress * 100) if progress is not None else "...")
+        small(text, W - PAD, 7, ACCENT, "right")
+    elif status and status.get("error"):
+        small("! " + status["error"], W - PAD, 7, WARN, "right")
+    elif view.get("date"):
+        small(view["date"], W - PAD, 7, MUTED, "right")
     rect_fill(0, HEADER_H - 1, W, 1, LINE)
 
 
 def tabs(view):
+    """Watched / All with their counts, then yesterday's digest where it fits."""
     y = HEADER_H
     x = PAD
     for key, title, count in view["tabs"]:
         active = key == view["tab"]
-        w = small_width(title) + 8 + small_width(str(count)) + 4
-        small(title, x, y + 8, TEXT if active else MUTED)
+        tone = TEXT if active else MUTED
+        small(title, x, y + 5, tone)
+        cx = x + small_width(title) + 8
         cw = small_width(str(count))
-        tx = x + small_width(title) + 8
-        box(tx - 4, y + 5, cw + 8, 13, SELECT if active else PANEL, 6)
-        small(str(count), tx, y + 8, TEXT if active else MUTED)
+        box(cx - 5, y + 4, cw + 10, 16, SELECT if active else PANEL, 8)
+        small(str(count), cx, y + 5, tone)
+        w = cx + cw + 5 - x
         if active:
-            rect_fill(x - 2, y + TABS_H - 3, w + 6, 2, TAB)
-        x += w + 22
-    small(view.get("hint", ""), W - PAD, y + 8, DIM, "right")
+            rect_fill(x - 2, y + TABS_H - 3, w + 4, 2, TAB)
+        x += w + 16
+    digest = view.get("digest")
+    if digest is not None:
+        # only the kinds that happened, as many as fit, right-aligned
+        parts = [("%d %s" % (digest[key], word), tone)
+                 for key, word, tone in (("new", "new", KINDS["new"][2]),
+                                         ("retired", "ret", KINDS["retired"][2]),
+                                         ("model", "model", MODEL[2]),
+                                         ("improved", "imp", KINDS["improved"][2]))
+                 if digest[key]] or [("none", DIM)]
+        label = "Yesterday"
+        room = W - PAD - x
+        widths = [small_width(t) + 6 for t, _ in parts]
+        while parts and small_width(label) + 6 + sum(widths) > room:
+            parts.pop()
+            widths.pop()
+        if parts:
+            rx = W - PAD - sum(widths) + 6
+            small(label, rx - small_width(label) - 6, y + 5, DIM)
+            for (text, tone), w in zip(parts, widths):
+                small(text, rx, y + 5, tone)
+                rx += w
     rect_fill(0, y + TABS_H - 1, W, 1, LINE)
 
 
-def footer(view):
+def nav(pairs, note=None, progress=None, tone=None):
+    """The button row at the bottom: (button, action) pairs, an optional note on
+    the right, and an optional progress line along its top edge."""
     y = LIST_BOTTOM
-    rect_fill(0, y, W, FOOTER_H, PANEL)
+    rect_fill(0, y, W, NAV_H, PANEL)
     rect_fill(0, y, W, 1, LINE)
-    status = view.get("status")
-    if status and status.get("busy"):
-        small(status["text"], PAD, y + 6, ACCENT)
-        progress = status.get("progress")
-        bx = W - PAD - 90
-        box(bx, y + 6, 90, 6, LINE, 3)
-        if progress is not None:
-            box(bx, y + 6, max(6, int(90 * progress)), 6, ACCENT, 3)
-        else:
-            # indeterminate: a block sliding back and forth
-            phase = (badge.ticks // 15) % 140
-            pos = phase if phase < 70 else 140 - phase
-            box(bx + pos, y + 6, 20, 6, ACCENT, 3)
-        return
+    if progress is not None:
+        rect_fill(0, y, int(W * min(1, max(0, progress))), 2, tone or ACCENT)
     x = PAD
-    if status and status.get("error"):
-        small("! " + status["error"], x, y + 6, WARN)
-        x += small_width("! " + status["error"]) + 10
-    digest = view.get("digest")
-    if digest is not None and not (status and status.get("error")):
-        small("Yesterday", x, y + 6, MUTED)
-        x += small_width("Yesterday") + 8
-        # only the kinds that happened, short, so the line fits the width
-        parts = [(digest[key] and "%d %s" % (digest[key], word), tone)
-                 for key, word, tone in (("new", "new", KINDS["new"][2]),
-                                         ("improved", "imp", KINDS["improved"][2]),
-                                         ("retired", "ret", KINDS["retired"][2]),
-                                         ("model", "model", MODEL[2]))]
-        parts = [p for p in parts if p[0]] or [("no posts", DIM)]
-        for text, tone in parts:
-            small(text, x, y + 6, tone)
-            x += small_width(text) + 8
-    # the update time only where there is room for it
-    updated = view.get("updated")
-    if updated and x + small_width(updated) <= W - PAD:
-        small(updated, W - PAD, y + 6, DIM, "right")
+    for key, action in pairs:
+        small(key, x, y + 5, TEXT)
+        x += small_width(key) + 4
+        small(action, x, y + 5, MUTED)
+        x += small_width(action) + 12
+    if note:
+        small(note[0], W - PAD, y + 5, note[1], "right")
 
 
 # ---- the list ----------------------------------------------------------------------
@@ -310,7 +293,7 @@ def news_list(view):
         _scrollbar(len(items), first, (LIST_BOTTOM - LIST_TOP) / ROW_H)
     header(view)
     tabs(view)
-    footer(view)
+    nav((("UP/DOWN", "Move"), ("RIGHT", "Open"), ("LEFT", "Settings")))
 
 
 def _row(item, y, selected, top, view):
@@ -331,7 +314,7 @@ def _row(item, y, selected, top, view):
     for i, line in enumerate(lines[:2]):
         if i == 1 and len(lines) > 2:
             line = fit(line + " " + lines[2], HEADLINE, W - 2 * PAD - 6)
-        sans(line, PAD, y + 28 + i * HEADLINE_LH, HEADLINE, TEXT)
+        sans(line, PAD, y + 30 + i * HEADLINE_LH, HEADLINE, TEXT)
     rect_fill(PAD, y + ROW_H - 1, W - 2 * PAD, 1, PANEL if not selected else SELECT)
 
 
@@ -350,22 +333,7 @@ def _empty(view):
     small(view.get("empty_hint", ""), W / 2, 124, DIM, "center")
 
 
-def _hints(*pairs):
-    y = LIST_BOTTOM
-    rect_fill(0, y, W, FOOTER_H, PANEL)
-    rect_fill(0, y, W, 1, LINE)
-    x = PAD
-    for key, action in pairs:
-        small(key, x, y + 6, TEXT)
-        x += small_width(key) + 4
-        small(action, x, y + 6, MUTED)
-        x += small_width(action) + 14
-
-
 # ---- a story (read by hand, or running as signage) ----------------------------------------------------------------------
-
-SIGN_FOOT = 24       # footer: position, label and the time bar
-
 
 def sign_text(item):
     """The story text under the headline: the whole post (it is also the detail view)."""
@@ -381,7 +349,7 @@ def sign_layout(item):
     title = [item["t"]]
     top = 34 + SIGN_TITLE_LH + 8
     text = wrap(sign_text(item), SIGN_BODY, W - 3 * PAD - SIGN_QR - 4)
-    return title, text, top, H - SIGN_FOOT - 4 - top
+    return title, text, top, LIST_BOTTOM - 4 - top
 
 
 def sign_overflow(item):
@@ -399,13 +367,16 @@ def sign(view):
     bar = MODEL[2] if item.get("m") else tone
     title, text, top, visible = sign_layout(item)
 
-    # pills and age
+    # pills and label; position and age on the right ("1/36  Yesterday")
     x = pills(item, PAD + 4, 7, 14)
     age = view["age"]
-    age_w = sans_width(age, 15)
-    label = item["c"][0] if item["c"] else ""
-    sans(fit(label, 15, W - PAD - age_w - 12 - x), x + 2, 8, 15, MUTED)
+    where = "%d/%d" % (view["index"] + 1, view["total"])
+    right = W - PAD - sans_width(age, 15)
     sans(age, W - PAD, 8, 15, MUTED, "right")
+    right -= sans_width(where, 15) + 8
+    sans(where, right, 8, 15, MODEL[2] if view.get("top") else DIM)
+    label = item["c"][0] if item["c"] else ""
+    sans(fit(label, 15, right - 10 - x), x + 2, 8, 15, MUTED)
 
     # headline: one line, running to the left when it is too long
     rect_fill(0, 34, 4, SIGN_TITLE_LH, bar)
@@ -428,32 +399,16 @@ def sign(view):
         n = SIGN_QR // code.width
         size = n * code.width if n else SIGN_QR
         qx = W - PAD - size
-        qy = H - SIGN_FOOT - 6 - size
+        qy = LIST_BOTTOM - 6 - size
         box(qx - 4, qy - 4, size + 8, size + 8, WHITE, 5)
         screen.blit(code, rect(0, 0, code.width, code.height), rect(qx, qy, size, size))
 
-    # footer: position, status and time to the next story
-    y = H - SIGN_FOOT
-    rect_fill(0, y, W, SIGN_FOOT, PANEL)
-    status = view.get("status")
-    left = "%d / %d" % (view["index"] + 1, view["total"])
-    if view.get("top"):
-        left += "   TOP STORY"
-    sans(left, PAD, y + 4, 13, MODEL[2] if view.get("top") else MUTED)
-    if status and status.get("busy"):
-        sans(status["text"], W - PAD, y + 4, 13, ACCENT, "right")
-    elif status and status.get("error"):
-        sans("! " + status["error"], W - PAD, y + 4, 13, WARN, "right")
-    elif view["auto"]:
-        sans("AUTO  " + view.get("clock", ""), W - PAD, y + 4, 13, DIM, "right")
-    else:
-        sans("Hold UP/DOWN: auto", W - PAD, y + 4, 13, DIM, "right")
-    rect_fill(0, y, W, 2, LINE)
+    # buttons; the line on top shows the time left (AUTO) or the scroll position
     if view["auto"]:
-        rect_fill(0, y, int(W * min(1, view["progress"])), 2, bar)
-    elif view["overflow"]:
-        # manual: where the text is scrolled to
-        rect_fill(0, y, int(W * min(1, view["offset"] / view["overflow"])), 2, LINE)
+        nav((("UP/DOWN", "Stop"), ("LEFT", "List")), ("AUTO", ACCENT), view["progress"], bar)
+    else:
+        nav((("UP/DOWN", "Scroll"), ("HOLD", "Auto"), ("LEFT", "List")), None,
+            view["offset"] / view["overflow"] if view["overflow"] else None, LINE)
 
 
 def _marquee(text, x, y, width, ms):
@@ -478,8 +433,7 @@ def _marquee(text, x, y, width, ms):
 
 def sign_empty(view):
     rect_fill(0, 0, W, H, BG)
-    _mark(W // 2 - 8, 70)
-    sans("GitHub Changelog", W // 2, 96, 20, TEXT, "center")
+    sans("GitHub Changelog", W // 2, 90, 20, TEXT, "center")
     status = view.get("status")
     if status and status.get("busy"):
         sans(status["text"] + "...", W // 2, 130, 15, ACCENT, "center")
@@ -487,6 +441,7 @@ def sign_empty(view):
         sans("! " + status["error"], W // 2, 130, 15, WARN, "center")
     else:
         sans(view.get("empty", "No stories yet"), W // 2, 130, 15, MUTED, "center")
+    nav((("LEFT", "List"),))
 
 
 # ---- settings ----------------------------------------------------------------------
@@ -500,8 +455,8 @@ def menu(view):
     rect_fill(0, 0, W, H, BG)
     header({"date": view.get("date")})
     y = HEADER_H + 4
-    small(view.get("title", "SETTINGS"), PAD, y + 2, DIM)
-    y += 14
+    small(view.get("title", "SETTINGS"), PAD, y, DIM)
+    y += 16
     rows = view["rows"]
     first = view["first"]
     visible = int((LIST_BOTTOM - y) // 20)
@@ -513,7 +468,8 @@ def menu(view):
         if kind == "check":
             box(PAD, y + 4, 12, 12, ACCENT if value else LINE, 3)
             if value:
-                small("x", PAD + 3, y + 6, WHITE)
+                screen.pen = WHITE
+                screen.shape(shape.rounded_rectangle(PAD + 3, y + 7, 6, 6, 1, 1, 1, 1))
             sans(fit(label, 13, W - 3 * PAD - 16), PAD + 18, y + 3, 13, TEXT)
         elif kind == "radio":
             screen.pen = ACCENT if value else LINE
@@ -525,27 +481,27 @@ def menu(view):
         else:
             sans(label, PAD, y + 3, 13, TEXT)
             if value is not None:
-                small(("%s >" % value) if kind == "sub" else value, W - PAD, y + 7,
+                small(("%s >" % value) if kind == "sub" else value, W - PAD, y + 4,
                       ACCENT if kind == "sub" else MUTED, "right")
         y += 20
     if len(rows) > visible:
-        top = HEADER_H + 18
+        top = HEADER_H + 20
         track = visible * 20
         h = max(10, int(track * visible / len(rows)))
         bar_y = top + int((track - h) * first / max(1, len(rows) - visible))
         box(W - 4, bar_y, 3, h, LINE, 1)
     if view.get("main"):
-        _hints(("SELECT/RIGHT", "Open"), ("LEFT", "Close"))
+        nav((("UP/DOWN", "Move"), ("RIGHT", "Open"), ("LEFT", "Close")))
     elif rows and rows[0][2] == "check":
-        _hints(("SELECT/RIGHT", "Toggle"), ("LEFT", "Back"))
+        nav((("UP/DOWN", "Move"), ("RIGHT", "Toggle"), ("LEFT", "Back")))
     else:
-        _hints(("SELECT/RIGHT", "Choose"), ("LEFT", "Back"))
+        nav((("UP/DOWN", "Move"), ("RIGHT", "Choose"), ("LEFT", "Back")))
 
 
 def toast(title, detail, warn):
-    w = max(sans_width(title, 13), small_width(detail)) + 24
+    w = max(sans_width(title, 15), small_width(detail)) + 28
     x = (W - w) // 2
-    box(x, 96, w, 44, SHADE, 6)
-    box(x, 96, w, 44, PANEL, 6)
-    sans(title, W // 2, 102, 13, WARN if warn else TEXT, "center")
-    small(detail, W // 2, 124, MUTED, "center")
+    box(x, 92, w, 52, PANEL, 8)
+    box(x, 92, w, 2, LINE, 1)
+    sans(title, W // 2, 99, 15, WARN if warn else TEXT, "center")
+    small(detail, W // 2, 122, MUTED, "center")

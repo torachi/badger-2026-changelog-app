@@ -40,8 +40,10 @@ code that opens the full post on your phone.
 - **The last 7 days** of stories by default (2, 3, 7 or 14 days in
   Settings). The feed has 10 stories a page, so the app reads older pages
   until the days are covered: 7 days was 4 pages, about 25 s on the badge.
-- **Yesterday's digest** in the footer: new, improved and retired counts and
-  model news for local yesterday.
+- **Yesterday's digest** beside the tabs: new, retired, model and improved
+  counts for local yesterday, as many as fit.
+- **A button row at the bottom of every screen** says what each button does;
+  the refresh status and the clock sit in the header.
 - **Readable posts.** Lists are kept, and each table row becomes a card, so a
   deprecation notice shows "Kimi K3" with "Deprecation date: 2026-12-18" and
   "Suggested alternative: Kimi K3.1 Pro" under it.

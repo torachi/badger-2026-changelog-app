@@ -15,7 +15,7 @@ import ui
 badge.mode(HIRES | VSYNC)
 screen.antialias = image.X2
 
-ui.init(font.load("/system/assets/fonts/MonaSans-Medium.af"), font.nope)
+ui.init(font.load("/system/assets/fonts/MonaSans-Medium.af"))
 
 # ---- configuration -----------------------------------------------------------------
 
@@ -539,7 +539,7 @@ def handle_menu(select):
             goto_page(MAIN, menu_keys_main_index(menu_page))
             return
     build_menu()
-    visible = int((ui.LIST_BOTTOM - ui.HEADER_H - 18) // 20)
+    visible = int((ui.LIST_BOTTOM - ui.HEADER_H - 20) // 20)
     menu_first = list_first(menu_index, menu_first, len(menu_rows), visible)
 
 
@@ -595,15 +595,12 @@ def list_view():
         "top": top_count,
         "tab": settings["tab"],
         "tabs": (("watched", "Watched", counts["watched"]), ("all", "All", counts["all"])),
-        "hint": "LEFT: settings",
         "date": header_date(),
         "ago": lambda item: news.ago(item["at"], t, offset()),
         "digest": news.digest(order if settings["tab"] == "watched" else cache["items"], t, offset())
         if t else None,
         "status": status(),
     }
-    if cache["at"] and t:
-        view["updated"] = "Updated " + fmt_clock(cache["at"], t - cache["at"] > 20 * 3600)
     if not order:
         if job is not None:
             view["empty"], view["empty_hint"] = "Fetching the changelog...", ""
