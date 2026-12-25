@@ -16,7 +16,8 @@ There are three screens: the **story list**, a **story** and the **settings**,
 plus a story's **QR code**.
 The bottom row of every screen shows what Left, Right and Select do, each
 above its button; the header shows the refresh status, or else the date and
-time.
+time. On a story, "Loading..." in the middle of the bottom row means a refresh
+is running; scrolling pauses while a request waits for its answer.
 Only Up, Down, Left, Right and Select are used; the Back and Menu touch pads
 are not.
 
@@ -36,7 +37,8 @@ AUTO pauses meanwhile; Select again goes back to the story and resumes it.
 | Up / Down (tap) | Move (hold to keep moving) | Scroll the text; while AUTO, stop where it is | - | Move |
 | Up / Down (hold 0.8 s) | - | Start AUTO (signage) | - | - |
 | Left | Settings | Back to the story list | Back to the story list | Back (closes the settings) |
-| Right | Open the story | - | - | Open, choose or toggle |
+| Right (tap) | Open the story | - | - | Open, choose or toggle |
+| Right (hold 0.8 s) | Reload the feed | Reload the feed (AUTO keeps running) | - | - |
 | Select (tap) | Switch Watched / All | QR code (pauses AUTO) | Back to the story (resumes AUTO) | Same as Right |
 | Select (hold 1 s) | Screenshot | Screenshot | Screenshot | Screenshot |
 | Home | Return to the badge menu | | | |
