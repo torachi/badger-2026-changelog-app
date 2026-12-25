@@ -28,6 +28,7 @@ REPEAT_DELAY_MS = 380          # up/down auto-repeat when held
 REPEAT_EVERY_MS = 110
 SELECT_HOLD_MS = 1000          # hold SELECT this long for a screenshot
 AUTO_HOLD_MS = 800             # hold UP or DOWN this long on a story to start the signage
+RELOAD_HOLD_MS = 800           # hold RIGHT (the middle button) this long on a story or the list to refresh
 SCROLL_STEP_PX = 60            # a press of UP or DOWN scrolls the story text this far
 SHOT_PATH = "/changelog_screen.raw"
 SHOT_NOTE_MS = 5000           # how long the screenshot's path stays on screen
@@ -330,6 +331,14 @@ def press_event(button, hold_ms):
     return None
 
 
+def right_event():
+    """RIGHT on the list and on a story: a hold refreshes the feed; True on a tap."""
+    event = press_event(BUTTON_RIGHT, RELOAD_HOLD_MS)
+    if event == "hold" and job is None:
+        start_refresh("manual")
+    return event == "tap"
+
+
 def make_qr():
     global qr_image, qr_url
     item = current()
@@ -438,6 +447,7 @@ def handle_story(select):
         set_auto(False)
         open_list()
         return
+    right_event()
     for button, step in ((BUTTON_UP, -1), (BUTTON_DOWN, 1)):
         event = press_event(button, AUTO_HOLD_MS)
         if event == "hold":
@@ -464,6 +474,7 @@ def handle_qr(select):
 def open_list():
     global mode, first
     mode = "list"
+    down_at.pop(BUTTON_RIGHT, None)   # a press begun on a story does not count here
     first = list_first(selected, first, len(order), rows_visible())
 
 
@@ -473,6 +484,7 @@ def handle_list(select):
         settings["tab"] = "all" if settings["tab"] == "watched" else "watched"
         State.save("changelog", settings)
         rebuild()
+    opened = right_event()        # before the check below: an empty list can reload too
     if not order:
         return
     if repeat(BUTTON_DOWN):
@@ -480,7 +492,7 @@ def handle_list(select):
     if repeat(BUTTON_UP):
         selected = (selected - 1) % len(order)
     first = list_first(selected, first, len(order), rows_visible())
-    if badge.pressed(BUTTON_RIGHT):
+    if opened:
         open_story(False)
 
 
@@ -490,6 +502,9 @@ def handle_input():
     if select == "hold":
         shot_pending = True       # saved after this frame is drawn
         return
+    if mode not in ("list", "story"):
+        # a press that started on another screen is not a tap or a hold here
+        down_at.pop(BUTTON_RIGHT, None)
     if mode == "list" and badge.pressed(BUTTON_LEFT):
         open_menu()
         return
@@ -712,7 +727,7 @@ def list_view():
             view["empty_hint"] = "Press SELECT for All, or LEFT to choose labels"
         else:
             view["empty"] = "No stories yet"
-            view["empty_hint"] = "Press LEFT, then Refresh now (needs Wi-Fi)"
+            view["empty_hint"] = "Hold RIGHT to reload (needs Wi-Fi)"
     return view
 
 

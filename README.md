@@ -49,7 +49,8 @@ code that opens the full post on your phone.
   counts for local yesterday, as many as fit.
 - **A button row at the bottom of every screen** shows what Left, Right and
   Select do, each above its button; the refresh status and the clock sit in
-  the header.
+  the header. A story or the signage shows "Loading..." in the middle of the
+  row during a refresh, as scrolling pauses while a request waits.
 - **Stays responsive while fetching.** Parsing a story takes up to 0.3 s on
   the badge, so it runs in 12 ms slices between frames, and the stories are
   saved a few at a time. Only opening each connection (about 0.4 s a page)
@@ -109,7 +110,8 @@ mass-storage session. Back up the original first.
 See [`changelog/README.md`](changelog/README.md) for the buttons. In short:
 the settings, the story list and a story sit side by side, and Left/Right
 move between them. On the story list, Up/Down choose, Right opens the story
-and Select switches between the Watched labels and All. On a story, Up/Down
+and Select switches between the Watched labels and All. On the list or a
+story, holding Right (the middle button) reloads the feed. On a story, Up/Down
 scroll, holding Up or Down starts the signage, Select shows the QR code (and
 Select again comes back), and Left goes back. In the settings, Right or
 Select opens a page of choices and Left goes back. Holding Select for a

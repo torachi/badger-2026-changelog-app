@@ -418,12 +418,24 @@ def sign(view):
         y += SIGN_BODY_LH
     screen.clip = previous
 
+    status = view.get("status")
+    busy = status and status.get("busy")
+    reload = None if busy else "Hold: reload"
     # buttons; the line on top shows the time left (AUTO) or the scroll position
     if view["auto"]:
-        nav("List", None, "QR code", progress=view["progress"], tone=bar)
+        nav("List", reload, "QR code", progress=view["progress"], tone=bar)
     else:
-        nav("List", None, "QR code",
+        nav("List", reload, "QR code",
             progress=view["offset"] / view["overflow"] if view["overflow"] else None, tone=LINE)
+    if busy:
+        _loading()
+
+
+def _loading():
+    """A pill in the middle slot of the button row while a refresh runs: the
+    signage stands still whenever a request waits for its answer."""
+    text = "Loading..."
+    pill(text, (W - sans_width(text, PILL) - PILL) // 2, LIST_BOTTOM + 3, KINDS["improved"][1])
 
 
 def _icon_play(x, y, pen):
